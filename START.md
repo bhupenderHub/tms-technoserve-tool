@@ -1,0 +1,3 @@
+# TMS Codex handoff kit
+
+This is a planning and instruction kit, not a running application. Extract into a new project folder. Open that folder in Codex or VS Code with Codex. Send prompt 01 from prompts/START-HERE.md. Do not send all prompts at once. Review each milestone and commit accepted changes. Add genuine references to public/references/ for local design work; remove private or unlicensed assets from public/ before publishing. No credentials are included. If the scaffolder refuses to initialize a nonempty folder, scaffold in a temporary sibling folder and merge generated files carefully, preserving these docs and AGENTS.md.
