@@ -1,0 +1,60 @@
+{
+  "name": "tms-technoserve-tool",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:browser": "node --experimental-strip-types tests/site-browser.mjs",
+    "db:generate": "node scripts/generate-enquiry-client.mjs",
+    "db:migrate": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "predev": "npm run db:generate",
+    "prebuild": "npm run db:generate",
+    "pretypecheck": "npm run db:generate",
+    "enquiries:notify": "node --experimental-strip-types scripts/process-enquiry-outbox.ts",
+    "test:integration": "node --experimental-strip-types --test tests/enquiries.integration.mjs",
+    "test:enquiry-browser": "node --experimental-strip-types tests/enquiry-browser.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "@hookform/resolvers": "^7.0.12",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "libphonenumber-js": "1.13.18",
+    "motion": "^15.0.2",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.93.0",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@prisma/client-generator-ts": "7.10.1",
+    "@prisma/internals": "7.10.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
+    "playwright-core": "^1.65.2",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

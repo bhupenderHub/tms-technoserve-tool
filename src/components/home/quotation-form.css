@@ -1,0 +1,57 @@
+.quote-form {
+  border-top: 2px solid var(--color-copper-light);
+  border-bottom: 1px solid #526472;
+  padding: 1.25rem clamp(.9rem, 2.2vw, 1.75rem) 1.5rem;
+  background: #101b24;
+  color: #e8edf0;
+}
+.quote-preview-note, .quote-context { margin-bottom: 1.15rem; color: #bac4cd; font-size: .86rem; }
+.quote-context strong { color: #f1d4bd; }
+.quote-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.quote-field, .quote-fields > label { display: grid; min-width: 0; gap: .35rem; align-content: start; }
+.quote-field label, .quote-fields > label { font-size: .85rem; font-weight: 750; }
+.quote-optional { color: #bac4cd; font-weight: 500; }
+.quote-wide { grid-column: 1 / -1; }
+.quote-fields :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border: 1px solid #637280;
+  border-radius: 0;
+  padding: .53rem .62rem;
+  background: #1c2b36;
+  color: #f2f4f6;
+  color-scheme: dark;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.quote-fields :is(input, select, textarea)[aria-invalid="true"] { border-color: #ffb2a2; }
+.quote-fields textarea { resize: vertical; }
+.quote-fields .quote-error { color: #ffb2a2; font-size: .8rem; }
+.quote-form :disabled { cursor: not-allowed; }
+.quote-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1rem; margin-top: 1rem; }
+.quote-form-actions [role="status"] { color: #bac4cd; font-size: .84rem; }
+.quote-form :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--color-copper-light); outline-offset: 3px; }
+@media (max-width: 28rem) {
+  .quote-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+.quote-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: .75rem;
+  min-height: 2.8rem;
+  padding: .55rem .85rem;
+  border: 1px solid #f2b486;
+  background: #ebb087;
+  color: #172029;
+  font-size: .86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.quote-submit:hover { background: #ffcca6; }
+
+.quote-feedback { color: #d2dbe2; font-size: .86rem; }
+.quote-feedback p:not(:empty) { margin-top: .65rem; }
+.quote-feedback strong { color: #f1d4bd; font-family: var(--font-mono); }
+.quote-feedback .quote-error { color: #ffb2a2; }

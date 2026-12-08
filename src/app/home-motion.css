@@ -1,0 +1,339 @@
+.home-scroll-progress { display: none; }
+
+.home-motion-rule {
+  display: block;
+  width: 3.25rem;
+  height: 2px;
+  background: var(--home-accent);
+  transform-origin: left center;
+}
+
+.home-visual-credit {
+  margin-top: .5rem;
+  color: var(--home-muted);
+  font: .68rem/1.6 var(--font-mono);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+}
+
+.tms-home :is(.home-button, .home-text-link) span {
+  transition: transform var(--motion-response) var(--motion-ease);
+}
+
+.tms-home :is(.home-button, .home-text-link):is(:hover, :focus-visible) span { transform: translateX(3px); }
+
+.home-photo-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+  background: #111e29;
+}
+
+.home-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-photo-frame:is([data-framing="tool"], [data-framing="part"]) img {
+  position: absolute;
+  top: 0;
+  width: 200%;
+  max-width: none;
+}
+
+.home-photo-frame[data-framing="tool"] img { left: 0; }
+.home-photo-frame[data-framing="part"] img { right: 0; }
+
+.home-services figure {
+  width: 100%;
+  margin-block: .15rem .25rem;
+}
+
+.home-services .home-photo-frame { aspect-ratio: 2.3 / 1; }
+
+.home-blueprint {
+  background: #0e1a27;
+  border-bottom: 1px solid #32495a;
+}
+
+.home-blueprint-layout {
+  display: grid;
+  grid-template-columns: minmax(13rem, .43fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4.5vw, 4.5rem);
+  align-items: center;
+}
+
+.home-blueprint-layout > div > p { margin-top: 1rem; max-width: 33ch; }
+.home-blueprint-layout .home-motion-rule { margin-bottom: 1rem; }
+.home-blueprint .home-display { font-size: clamp(2.75rem, 5.3vw, 5.05rem); }
+
+.blueprint-figure {
+  --steel-edge: 49%;
+  --datum-opacity: .62;
+  --note-opacity: 0;
+  --split-opacity: 1;
+  min-width: 0;
+  border-block: 1px solid #4c657a;
+  background: #101f2d;
+}
+
+.blueprint-figure[data-stage="0"],
+.blueprint-figure[data-stage="1"] { --steel-edge: 100%; --split-opacity: 0; }
+.blueprint-figure[data-stage="0"] { --datum-opacity: 0; }
+.blueprint-figure[data-stage="1"] { --datum-opacity: 1; }
+.blueprint-figure:is([data-stage="3"], [data-stage="4"]) {
+  --steel-edge: 0%;
+  --datum-opacity: 0;
+  --split-opacity: 0;
+}
+.blueprint-figure[data-stage="4"] { --note-opacity: 1; }
+
+.blueprint-view {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  isolation: isolate;
+  background-color: #101f2d;
+  background-image:
+    linear-gradient(#8aa7bf1c 1px, transparent 1px),
+    linear-gradient(90deg, #8aa7bf1c 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+.blueprint-view::after {
+  position: absolute;
+  inset-block: 6%;
+  left: var(--steel-edge);
+  border-left: 1px solid #d7976b;
+  opacity: var(--split-opacity);
+  transition: opacity var(--motion-response) linear;
+  content: "";
+}
+
+.blueprint-view > :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.blueprint-outline {
+  clip-path: inset(0 calc(100% - var(--steel-edge)) 0 0);
+}
+
+.blueprint-metal { clip-path: inset(0 0 0 var(--steel-edge)); }
+
+.blueprint-outline,
+.blueprint-metal { transition: clip-path var(--motion-scene) var(--motion-ease); }
+
+.blueprint-datum {
+  opacity: var(--datum-opacity);
+  fill: none;
+  stroke: #aacbdd;
+  stroke-width: 1.35;
+  stroke-dasharray: 6 8;
+  transition: opacity var(--motion-response) linear;
+}
+
+.blueprint-notes {
+  fill: none;
+  stroke: #f0ab78;
+  stroke-width: 2;
+}
+
+.blueprint-ring-label,
+.blueprint-plate-label {
+  position: absolute;
+  padding: .1rem .25rem;
+  background: #101f2d;
+  color: #f8d2b6;
+  font: clamp(.56rem, 1.05vw, .76rem)/1.55 var(--font-mono);
+  white-space: nowrap;
+}
+
+.blueprint-ring-label { left: 70.7%; top: 14.1%; }
+.blueprint-plate-label { left: 3.8%; top: 77.2%; }
+
+.blueprint-notes,
+.blueprint-ring-label,
+.blueprint-plate-label {
+  opacity: var(--note-opacity);
+  transition: opacity var(--motion-response) linear;
+}
+
+.blueprint-steps,
+.workshop-gallery-controls {
+  display: flex;
+  flex-wrap: wrap;
+  border-block: 1px solid #4c657a;
+}
+
+.blueprint-steps button,
+.workshop-gallery-controls button {
+  min-height: 2.75rem;
+  padding: .4rem .7rem;
+  color: #c0ccd5;
+  cursor: pointer;
+  font: .72rem/1.45 var(--font-mono);
+  transition: color var(--motion-response) ease, background-color var(--motion-response) ease;
+}
+
+.blueprint-steps button { flex: 1 1 auto; }
+
+.blueprint-steps button:hover,
+.workshop-gallery-controls button:hover { background-color: #243748; }
+
+.blueprint-steps button[aria-pressed="true"],
+.workshop-gallery-controls button[aria-pressed="true"] {
+  background: #e9bd9e;
+  color: #111b23;
+}
+
+.blueprint-figure figcaption { padding: .75rem 1rem; }
+
+.blueprint-stage-detail {
+  min-height: 3.3em;
+  font-size: .88rem;
+}
+
+.home-manufacturing-sequence { margin-block: clamp(1.9rem, 4vw, 3.4rem) 0; }
+.home-manufacturing-sequence .home-motion-rule { width: 100%; height: 1px; margin-top: 1rem; }
+.home-manufacturing-sequence ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 1.8vw, 1.6rem);
+  padding-top: .85rem;
+}
+.home-manufacturing-sequence h4 {
+  margin-top: .65rem;
+  font: 700 clamp(1rem, 1.8vw, 1.42rem)/1.2 var(--font-display);
+  letter-spacing: -.035em;
+}
+.home-manufacturing-sequence li p { margin-top: .3rem; font-size: .86rem; }
+
+.workshop-gallery-controls { margin-bottom: .65rem; }
+.workshop-gallery .home-photo-frame { aspect-ratio: 3 / 2; }
+
+.home-industries .home-text-link { min-height: 2.75rem; margin-top: .75rem; }
+.home-industries li,
+.home-material-spec > div {
+  transition: border-color var(--motion-response) ease, background-color var(--motion-response) ease;
+}
+.home-industries li:hover,
+.home-material-spec > div:hover { border-top-color: #824018; background-color: #ede7dd; }
+.home-industries:target .home-display { color: #824018; }
+
+.home-founder-experience .home-motion-rule { margin-top: .4rem; }
+
+.home-faq-list summary span {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+}
+.home-faq-list summary span::before,
+.home-faq-list summary span::after {
+  position: absolute;
+  inset: 0;
+  width: .68rem;
+  height: 1px;
+  margin: auto;
+  background: currentColor;
+  content: "";
+}
+.home-faq-list summary span::after {
+  transform: rotate(90deg);
+  transition: transform var(--motion-response) var(--motion-ease);
+}
+.home-faq-list details[open] summary span::after { transform: rotate(0); }
+
+@keyframes tms-type-in { from { transform: translateY(.48rem); } to { transform: translateY(0); } }
+@keyframes tms-photo-in { from { transform: scale(1.035); opacity: .88; } to { transform: scale(1); opacity: 1; } }
+@keyframes tms-leader { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+@keyframes tms-light-pass {
+  from { opacity: 0; transform: translateX(-10%); }
+  38% { opacity: .44; }
+  to { opacity: 0; transform: translateX(14%); }
+}
+@keyframes tms-scroll-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tms-hero-depth {
+  from { transform: translateY(0) scale(1.019); }
+  to { transform: translateY(12px) scale(1.034); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workshop-gallery .home-photo-frame img { animation: tms-photo-in var(--motion-entrance) var(--motion-ease); }
+}
+
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .home-hero-copy > * { animation: tms-type-in var(--motion-entrance) var(--motion-ease) both; }
+  .home-hero-copy h1 { animation-delay: var(--motion-stagger); }
+  .home-hero-copy > p:not(.home-label) { animation-delay: calc(var(--motion-stagger) * 2); }
+  .home-hero-actions { animation-delay: calc(var(--motion-stagger) * 3); }
+
+  .home-hero .masterpiece-image::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: radial-gradient(ellipse at 71% 37%, #eef5ff77, transparent 27%);
+    pointer-events: none;
+    animation: tms-light-pass var(--motion-light) ease-out var(--motion-stagger) both;
+    content: "";
+  }
+
+  .home-hero .masterpiece-callout::before {
+    transform-origin: right;
+    animation: tms-leader var(--motion-scene) var(--motion-ease) calc(var(--motion-stagger) * 4) both;
+  }
+
+  .home-hero .guide-callout::before { transform-origin: left; }
+
+  @supports (animation-timeline: scroll(root block)) {
+    .home-scroll-progress {
+      position: fixed;
+      z-index: 4;
+      inset: 0 0 auto;
+      display: block;
+      height: 2px;
+      background: #ed9c66;
+      pointer-events: none;
+      transform-origin: left;
+      animation: tms-scroll-rule linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root block)) {
+    .home-hero .masterpiece-image {
+      transform-origin: 62% 20%;
+      animation: tms-hero-depth linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 660px;
+    }
+  }
+}
+
+@media (max-width: 64rem) {
+  .home-blueprint-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 47rem) {
+  .blueprint-stage-detail { min-height: 4.95em; }
+  .blueprint-steps button { flex: 1 1 28%; }
+  .blueprint-outline,
+  .blueprint-metal { transition-duration: var(--motion-response); }
+  .home-manufacturing-sequence ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tms-home :is(.home-button, .home-text-link):is(:hover, :focus-visible) span { transform: none; }
+  .tms-home :is(.home-button, .home-text-link) span,
+  .tms-home .blueprint-view::after,
+  .tms-home :is(.blueprint-outline, .blueprint-metal, .blueprint-datum, .blueprint-notes, .blueprint-ring-label, .blueprint-plate-label),
+  .tms-home :is(.blueprint-steps, .workshop-gallery-controls) button,
+  .home-industries li,
+  .home-material-spec > div,
+  .home-faq-list summary span::after { transition: none; }
+}

@@ -1,0 +1,167 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EnquiryService {
+  NEW_MOULD_MANUFACTURING
+  MOULD_REPAIR
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  UNDER_REVIEW
+  QUALIFIED
+  QUOTATION_SENT
+  ACCEPTED
+  CONVERTED
+  ON_HOLD
+  REJECTED
+  CANCELLED
+}
+
+enum EnquiryUrgency {
+  STANDARD
+  PLANNING
+  NEEDED_SOON
+  PRODUCTION_STOPPED
+}
+
+enum NotificationType {
+  ENQUIRY_RECEIVED
+}
+
+enum NotificationStatus {
+  PENDING
+  PROCESSING
+  RETRY
+  SENT
+  SIMULATED
+  FAILED
+}
+
+model Customer {
+  id        String   @id @default(uuid()) @db.Uuid
+  fullName  String   @db.VarChar(100)
+  phone     String   @db.VarChar(16)
+  email     String?  @db.VarChar(160)
+  company   String?  @db.VarChar(120)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  enquiries Enquiry[]
+
+  @@map("customers")
+}
+
+model Enquiry {
+  id                     String             @id @default(uuid()) @db.Uuid
+  reference              String             @unique @db.VarChar(23)
+  customerId             String             @db.Uuid
+  service                EnquiryService
+  status                 EnquiryStatus      @default(NEW)
+  industry               String?            @db.VarChar(48)
+  component              String             @db.VarChar(120)
+  requirementDescription String             @db.VarChar(2000)
+  sourcePage             String?            @db.VarChar(120)
+  timeline               String?            @db.VarChar(120)
+  urgency                EnquiryUrgency     @default(STANDARD)
+  createdAt              DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt              DateTime           @updatedAt @db.Timestamptz(3)
+  customer               Customer           @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  manufacturing          ManufacturingRequirement?
+  repair                 RepairRequirement?
+  history                EnquiryStatusHistory[]
+  idempotency            IdempotencyRecord?
+  notifications          NotificationOutbox[]
+
+  @@unique([id, service])
+  @@index([customerId])
+  @@index([status, createdAt])
+  @@map("enquiries")
+}
+
+model ManufacturingRequirement {
+  enquiryId                String         @id @db.Uuid
+  service                  EnquiryService @default(NEW_MOULD_MANUFACTURING)
+  expectedProductionVolume String?        @db.VarChar(120)
+  preferredMaterial        String?        @db.VarChar(120)
+  componentDimensions      String?        @db.VarChar(120)
+  cavityRequirement        String?        @db.VarChar(120)
+  additionalRequirements   String?        @db.VarChar(2000)
+  enquiry                  Enquiry        @relation(fields: [enquiryId, service], references: [id, service], onDelete: Cascade)
+
+  @@unique([enquiryId, service])
+  @@map("manufacturing_requirements")
+}
+
+model RepairRequirement {
+  enquiryId             String         @id @db.Uuid
+  service               EnquiryService @default(MOULD_REPAIR)
+  existingMouldIssue    String         @db.VarChar(2000)
+  mouldDimensions       String?        @db.VarChar(120)
+  approximateMouldWeight String?        @db.VarChar(120)
+  productionImpact      String?        @db.VarChar(120)
+  additionalRepairDetails String?      @db.VarChar(2000)
+  enquiry               Enquiry        @relation(fields: [enquiryId, service], references: [id, service], onDelete: Cascade)
+
+  @@unique([enquiryId, service])
+  @@map("repair_requirements")
+}
+
+model EnquiryStatusHistory {
+  id             String         @id @default(uuid()) @db.Uuid
+  enquiryId      String         @db.Uuid
+  previousStatus EnquiryStatus?
+  newStatus      EnquiryStatus
+  actor          String?        @db.VarChar(120)
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+  enquiry        Enquiry        @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId, createdAt])
+  @@map("enquiry_status_history")
+}
+
+model IdempotencyRecord {
+  keyDigest   String   @id @db.Char(64)
+  fingerprint String   @db.Char(64)
+  enquiryId   String   @unique @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt   DateTime @db.Timestamptz(3)
+  enquiry     Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@map("enquiry_idempotency")
+}
+
+model NotificationOutbox {
+  id            String             @id @default(uuid()) @db.Uuid
+  enquiryId     String             @db.Uuid
+  type          NotificationType
+  status        NotificationStatus @default(PENDING)
+  attemptCount  Int                @default(0)
+  lastError     String?            @db.VarChar(64)
+  nextAttemptAt DateTime           @default(now()) @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime           @updatedAt @db.Timestamptz(3)
+  enquiry       Enquiry            @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@unique([enquiryId, type])
+  @@index([status, nextAttemptAt])
+  @@map("notification_outbox")
+}
+
+model EnquiryRateWindow {
+  bucket      String   @db.VarChar(64)
+  windowStart DateTime @db.Timestamptz(3)
+  requests    Int
+
+  @@id([bucket, windowStart])
+  @@index([windowStart])
+  @@map("enquiry_rate_windows")
+}
