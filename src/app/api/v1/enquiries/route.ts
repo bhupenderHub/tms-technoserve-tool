@@ -18,8 +18,8 @@ export async function POST(request: Request) {
     "X-Request-Id": requestId,
   });
 
-  function respond(status: number, category: string, body: EnquiryResponse) {
-    const log = JSON.stringify({ event: "enquiry_request", endpoint: enquiryEndpoint, requestId, status, category, durationMs: Math.round(performance.now() - started) });
+  function respond(status: number, category: string, body: EnquiryResponse, originRejection?: string) {
+    const log = JSON.stringify({ event: "enquiry_request", endpoint: enquiryEndpoint, requestId, status, category, originRejection, durationMs: Math.round(performance.now() - started) });
     if (status >= 500) console.error(log);
     else console.info(log);
     return Response.json(body, { status, headers });
@@ -48,6 +48,6 @@ export async function POST(request: Request) {
     return respond(safe.status, safe.code, {
       success: false, requestId,
       error: { code: safe.code, message: safe.message, fields: safe.fields },
-    });
+    }, safe.code === "FORBIDDEN_ORIGIN" && typeof safe.cause === "string" ? safe.cause : undefined);
   }
 }

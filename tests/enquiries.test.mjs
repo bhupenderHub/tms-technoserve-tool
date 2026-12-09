@@ -100,6 +100,7 @@ test("request checks reject foreign origins, unsupported media and invalid idemp
 test("Codespaces accepts its forwarded origin and respects an explicit allowlist", () => {
   const settings = {
     CODESPACES: "true",
+    PORT: "3000",
     CODESPACE_NAME: "test-workspace",
     GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev",
     ENQUIRY_ALLOWED_ORIGINS: "",
@@ -109,11 +110,20 @@ test("Codespaces accepts its forwarded origin and respects an explicit allowlist
   try {
     const key = randomUUID();
     const origin = "https://test-workspace-3000.app.github.dev";
-    const request = (origin, site = "same-origin") => new Request("http://localhost:3000/api/v1/enquiries", {
+    const request = (origin, site = "same-origin", referer = undefined) => new Request("http://localhost:8080/api/v1/enquiries", {
       method: "POST",
-      headers: { Origin: origin, "Sec-Fetch-Site": site, "Content-Type": "application/json", "Idempotency-Key": key },
+      headers: {
+        ...(origin === undefined ? {} : { Origin: origin }),
+        ...(referer === undefined ? {} : { Referer: referer }),
+        "Sec-Fetch-Site": site, "Content-Type": "application/json", "Idempotency-Key": key,
+      },
     });
     assert.equal(checkEnquiryRequest(request(origin)), key);
+    assert.equal(checkEnquiryRequest(request(undefined, "same-origin", `${origin}/request-quote`)), key);
+    assert.throws(() => checkEnquiryRequest(request(undefined, "same-origin", "https://another-workspace-3000.app.github.dev/request-quote")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(request(undefined, "cross-site", `${origin}/request-quote`)), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(request("null", "same-origin", `${origin}/request-quote`)), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(request("https://other.example.test", "same-origin", `${origin}/request-quote`)), { status: 403 });
     assert.throws(() => checkEnquiryRequest(request("https://another-workspace-3000.app.github.dev")), { status: 403 });
     assert.throws(() => checkEnquiryRequest(request(origin, "same-site")), { status: 403 });
     process.env.ENQUIRY_ALLOWED_ORIGINS = "https://example.test";

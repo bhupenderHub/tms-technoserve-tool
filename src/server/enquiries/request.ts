@@ -2,10 +2,10 @@ import { EnquiryError } from "./errors.ts";
 
 export const maxEnquiryBytes = 12 * 1024;
 
-function codespacesOrigin(port: string) {
-  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } = process.env;
+function codespacesOrigin() {
+  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } = process.env;
   if (CODESPACES !== "true" || !CODESPACE_NAME || !GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) return;
-  return `https://${CODESPACE_NAME}-${port || "3000"}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
+  return `https://${CODESPACE_NAME}-${PORT || "3000"}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
 }
 
 function vercelOrigins() {
@@ -16,16 +16,23 @@ function vercelOrigins() {
 }
 
 export function checkEnquiryRequest(request: Request) {
-  const origin = request.headers.get("origin");
+  const browserOrigin = request.headers.get("origin");
   const configured = process.env.ENQUIRY_ALLOWED_ORIGINS?.split(",").map(value => value.trim()).filter(Boolean);
   const url = new URL(request.url);
   const host = request.headers.get("host");
   const localOrigins = host ? [url.origin, `${url.protocol}//${host}`] : [url.origin];
-  const previewOrigin = codespacesOrigin(url.port);
+  const previewOrigin = codespacesOrigin();
   if (previewOrigin) localOrigins.push(previewOrigin);
   const firstParty = configured?.length ? configured : [...localOrigins, ...vercelOrigins()];
-  if (!origin || !firstParty.includes(origin) || ["cross-site", "same-site"].includes(request.headers.get("sec-fetch-site") ?? "")) {
-    throw new EnquiryError("FORBIDDEN_ORIGIN");
+  const fetchSite = request.headers.get("sec-fetch-site");
+  const referrer = request.headers.get("referer");
+  // A forwarded browser request can lose Origin at the tunnel. Verify its referrer against the same allowlist.
+  const origin = browserOrigin ?? (previewOrigin && referrer && URL.canParse(referrer) ? new URL(referrer).origin : null);
+  if (!origin || !firstParty.includes(origin) || fetchSite === "cross-site" || fetchSite === "same-site") {
+    const error = new EnquiryError("FORBIDDEN_ORIGIN");
+    error.cause = fetchSite === "cross-site" || fetchSite === "same-site" ? "cross_origin_fetch"
+      : !origin ? "missing_origin" : "origin_not_allowed";
+    throw error;
   }
   const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
   const encoding = request.headers.get("content-encoding")?.toLowerCase();
