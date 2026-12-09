@@ -97,6 +97,68 @@ test("request checks reject foreign origins, unsupported media and invalid idemp
   assert.throws(() => checkEnquiryRequest(request({ "Idempotency-Key": "invalid" })), { status: 400 });
 });
 
+test("Codespaces accepts its forwarded origin and respects an explicit allowlist", () => {
+  const settings = {
+    CODESPACES: "true",
+    CODESPACE_NAME: "test-workspace",
+    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: "app.github.dev",
+    ENQUIRY_ALLOWED_ORIGINS: "",
+  };
+  const previous = Object.fromEntries(Object.keys(settings).map(name => [name, process.env[name]]));
+  Object.assign(process.env, settings);
+  try {
+    const key = randomUUID();
+    const origin = "https://test-workspace-3000.app.github.dev";
+    const request = (origin, site = "same-origin") => new Request("http://localhost:3000/api/v1/enquiries", {
+      method: "POST",
+      headers: { Origin: origin, "Sec-Fetch-Site": site, "Content-Type": "application/json", "Idempotency-Key": key },
+    });
+    assert.equal(checkEnquiryRequest(request(origin)), key);
+    assert.throws(() => checkEnquiryRequest(request("https://another-workspace-3000.app.github.dev")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(request(origin, "same-site")), { status: 403 });
+    process.env.ENQUIRY_ALLOWED_ORIGINS = "https://example.test";
+    assert.throws(() => checkEnquiryRequest(request(origin)), { status: 403 });
+    assert.equal(checkEnquiryRequest(request("https://example.test")), key);
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test("Vercel accepts the current deployment and its environment alias", () => {
+  const settings = {
+    VERCEL: "1",
+    VERCEL_ENV: "preview",
+    VERCEL_URL: "tms-deployment.vercel.app",
+    VERCEL_BRANCH_URL: "tms-branch.vercel.app",
+    VERCEL_PROJECT_PRODUCTION_URL: "tms.example.com",
+    ENQUIRY_ALLOWED_ORIGINS: "",
+  };
+  const previous = Object.fromEntries(Object.keys(settings).map(name => [name, process.env[name]]));
+  Object.assign(process.env, settings);
+  try {
+    const key = randomUUID();
+    const request = (host) => new Request("http://localhost:3000/api/v1/enquiries", {
+      method: "POST",
+      headers: { Origin: `https://${host}`, "Sec-Fetch-Site": "same-origin", "Content-Type": "application/json", "Idempotency-Key": key },
+    });
+    assert.equal(checkEnquiryRequest(request(settings.VERCEL_URL)), key);
+    assert.equal(checkEnquiryRequest(request(settings.VERCEL_BRANCH_URL)), key);
+    assert.throws(() => checkEnquiryRequest(request("other.vercel.app")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(request(settings.VERCEL_PROJECT_PRODUCTION_URL)), { status: 403 });
+    process.env.VERCEL_ENV = "production";
+    assert.equal(checkEnquiryRequest(request(settings.VERCEL_PROJECT_PRODUCTION_URL)), key);
+    assert.throws(() => checkEnquiryRequest(request(settings.VERCEL_BRANCH_URL)), { status: 403 });
+  } finally {
+    for (const [name, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
 test("JSON body size is enforced for both declared and streamed bodies", async () => {
   const url = "http://127.0.0.1:3001/api/v1/enquiries";
   await assert.rejects(() => readEnquiryJson(new Request(url, {

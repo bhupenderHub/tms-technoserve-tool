@@ -2,13 +2,28 @@ import { EnquiryError } from "./errors.ts";
 
 export const maxEnquiryBytes = 12 * 1024;
 
+function codespacesOrigin(port: string) {
+  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } = process.env;
+  if (CODESPACES !== "true" || !CODESPACE_NAME || !GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) return;
+  return `https://${CODESPACE_NAME}-${port || "3000"}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
+}
+
+function vercelOrigins() {
+  const { VERCEL, VERCEL_ENV, VERCEL_URL, VERCEL_BRANCH_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
+  if (VERCEL !== "1") return [];
+  const alias = VERCEL_ENV === "production" ? VERCEL_PROJECT_PRODUCTION_URL : VERCEL_BRANCH_URL;
+  return [VERCEL_URL, alias].filter(Boolean).map(host => `https://${host}`);
+}
+
 export function checkEnquiryRequest(request: Request) {
   const origin = request.headers.get("origin");
   const configured = process.env.ENQUIRY_ALLOWED_ORIGINS?.split(",").map(value => value.trim()).filter(Boolean);
   const url = new URL(request.url);
   const host = request.headers.get("host");
   const localOrigins = host ? [url.origin, `${url.protocol}//${host}`] : [url.origin];
-  const firstParty = configured?.length ? configured : localOrigins;
+  const previewOrigin = codespacesOrigin(url.port);
+  if (previewOrigin) localOrigins.push(previewOrigin);
+  const firstParty = configured?.length ? configured : [...localOrigins, ...vercelOrigins()];
   if (!origin || !firstParty.includes(origin) || ["cross-site", "same-site"].includes(request.headers.get("sec-fetch-site") ?? "")) {
     throw new EnquiryError("FORBIDDEN_ORIGIN");
   }
