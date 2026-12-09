@@ -55,14 +55,14 @@ export function MaterialsSection() {
           <SectionHeading id="materials-title" label="Material selection">The right steel for the job.</SectionHeading>
           <p>Tool material is discussed against the intended application and confirmed for each quotation.</p>
         </div>
-        <dl className="home-material-spec">
-          {materialConsiderations.map(({ title, detail }) => (
-            <div key={title}>
-              <dt>{title}</dt>
-              <dd>{detail}</dd>
-            </div>
+        <div className="home-material-spec">
+          {materialConsiderations.map(({ title, detail }, index) => (
+            <details key={title} name="home-material-review" open={index === 0}>
+              <summary>{title}<span aria-hidden="true" /></summary>
+              <p>{detail}</p>
+            </details>
           ))}
-        </dl>
+        </div>
       </div>
     </section>
   );

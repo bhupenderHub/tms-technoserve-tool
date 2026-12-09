@@ -40,3 +40,7 @@ All five files are 1200 × 800 WebP. OpenAI ImageGen produced the illustrative o
 | `public/industries/medical.webp` | Generic equipment enclosures, industry overview and medical | Approved project photography within a confirmed application scope |
 | `public/industries/automotive.webp` | Generic trim and covers, industry overview and automotive | Approved, non-safety-critical project photography with permission |
 | `public/industries/custom.webp` | Generic industrial mounts, covers and enclosures, industry overview and custom components | Approved photograph of a part and its tool |
+
+## V0.7D manufacturing chapter
+
+The chapter reuses six views from the existing conceptual assets. The stages use `steel-stock.webp`, `toolroom.webp`, `blueprint-metal.webp`, `tool-inspection.webp`, and the two crops of `steel.webp`. The crops connect the finished mould to its illustrative housing. Credits identify the sequence as conceptual. The figure describes how the tooling shapes a component.

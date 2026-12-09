@@ -317,17 +317,6 @@
 .home-faq-layout .home-display { font-size: clamp(2.75rem, 4.7vw, 4.5rem); text-wrap: initial; }
 .home-materials > div > p { margin-top: 1rem; max-width: 34ch; }
 
-.home-material-spec > div {
-  display: grid;
-  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-  gap: .6rem 1.2rem;
-  border-top: 1px solid var(--home-rule);
-  padding-block: .95rem 1.2rem;
-}
-.home-material-spec > div:last-child { border-bottom: 1px solid var(--home-rule); }
-.home-material-spec dt { font: 700 1.08rem/1.4 var(--font-display); }
-.home-material-spec dd { color: var(--home-muted); font-size: .94rem; }
-
 .home-repair { background: #151f28; }
 
 .home-repair-layout {
@@ -455,7 +444,6 @@
   .home-appliance-list { margin-top: 1.25rem; gap: .5rem 1rem; }
   .home-founder-experience { gap: .85rem; }
   .home-founder-experience strong { font-size: clamp(6.3rem, 24vw, 10rem); }
-  .home-material-spec > div { grid-template-columns: minmax(0, 1fr); }
   .home-process-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-faq-list summary { min-height: 3.25rem; }
 }

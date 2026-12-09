@@ -17,3 +17,11 @@ The inner pages use the existing typography, gutters and copper accents. Split p
 Workshop white backgrounds carry readable prose, FAQs and the material table. Blueprint backgrounds carry operations, workflow and technical details. Shared section headings, rule-based specification lists, breadcrumbs, labelled visual credits and contextual links keep the reading order predictable across layouts. Inner pages use CSS interaction states and native FAQ disclosures. The homepage and the lab retain their existing engineering interactions and deferred model loading.
 
 The desktop header uses disclosure buttons for Services, Industries and Capabilities. The same panels appear inside the mobile menu. Tab follows the document order. Escape closes the active panel and restores focus to its trigger. A second Escape closes the mobile menu and restores focus to its toggle. Keyboard focus leaving the navigation, outside clicks and link selection also close the disclosures.
+
+## V0.7D visual refinement
+
+The homepage keeps the approved mould photograph and headline. The photograph has a single directional highlight at entry and a low-intensity inspection light while a desktop pointer moves over the hero. The heading moves by a fraction of a line and remains legible from its first frame. Wider routes use a quieter title entrance.
+
+The services start with the two customer decisions and link directly to their preselected enquiry flows. Manufacturing images emphasize the cavity, while the repair rail and image framing emphasize inspection. The dark six-stage chapter connects raw steel with the corresponding component using credited images and a consistent technical index. Its heading stays in view on desktop. Mobile uses the same order in a static vertical layout. Capability and material treatments keep the machinery categories and selection criteria legible with touch, keyboard and reduced motion.
+
+The interaction lab lives at `/preview/interaction-lab` when running the development server. It demonstrates the same interaction styles alongside the blueprint controls and manufacturing chapter. Production returns HTTP 404 for the lab.

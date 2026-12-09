@@ -16,11 +16,11 @@
   text-transform: uppercase;
 }
 
-.tms-home :is(.home-button, .home-text-link) span {
+.tms-home .home-text-link span {
   transition: transform var(--motion-response) var(--motion-ease);
 }
 
-.tms-home :is(.home-button, .home-text-link):is(:hover, :focus-visible) span { transform: translateX(3px); }
+.tms-home .home-text-link:is(:hover, :focus-visible) span { transform: translateX(3px); }
 
 .home-photo-frame {
   position: relative;
@@ -125,7 +125,7 @@
 .blueprint-metal { clip-path: inset(0 0 0 var(--steel-edge)); }
 
 .blueprint-outline,
-.blueprint-metal { transition: clip-path var(--motion-scene) var(--motion-ease); }
+.blueprint-metal { transition: clip-path var(--motion-scene) var(--motion-mechanical-ease); }
 
 .blueprint-datum {
   opacity: var(--datum-opacity);
@@ -197,31 +197,14 @@
   font-size: .88rem;
 }
 
-.home-manufacturing-sequence { margin-block: clamp(1.9rem, 4vw, 3.4rem) 0; }
-.home-manufacturing-sequence .home-motion-rule { width: 100%; height: 1px; margin-top: 1rem; }
-.home-manufacturing-sequence ol {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(.65rem, 1.8vw, 1.6rem);
-  padding-top: .85rem;
-}
-.home-manufacturing-sequence h4 {
-  margin-top: .65rem;
-  font: 700 clamp(1rem, 1.8vw, 1.42rem)/1.2 var(--font-display);
-  letter-spacing: -.035em;
-}
-.home-manufacturing-sequence li p { margin-top: .3rem; font-size: .86rem; }
-
 .workshop-gallery-controls { margin-bottom: .65rem; }
 .workshop-gallery .home-photo-frame { aspect-ratio: 3 / 2; }
 
 .home-industries .home-text-link { min-height: 2.75rem; margin-top: .75rem; }
-.home-industries li,
-.home-material-spec > div {
+.home-industries li {
   transition: border-color var(--motion-response) ease, background-color var(--motion-response) ease;
 }
-.home-industries li:hover,
-.home-material-spec > div:hover { border-top-color: #824018; background-color: #ede7dd; }
+.home-industries li:hover { border-top-color: #824018; background-color: #ede7dd; }
 .home-industries:target .home-display { color: #824018; }
 
 .home-founder-experience .home-motion-rule { margin-top: .4rem; }
@@ -291,7 +274,7 @@
   @supports (animation-timeline: scroll(root block)) {
     .home-scroll-progress {
       position: fixed;
-      z-index: 4;
+      z-index: 6;
       inset: 0 0 auto;
       display: block;
       height: 2px;
@@ -324,16 +307,14 @@
   .blueprint-steps button { flex: 1 1 28%; }
   .blueprint-outline,
   .blueprint-metal { transition-duration: var(--motion-response); }
-  .home-manufacturing-sequence ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tms-home :is(.home-button, .home-text-link):is(:hover, :focus-visible) span { transform: none; }
-  .tms-home :is(.home-button, .home-text-link) span,
-  .tms-home .blueprint-view::after,
-  .tms-home :is(.blueprint-outline, .blueprint-metal, .blueprint-datum, .blueprint-notes, .blueprint-ring-label, .blueprint-plate-label),
-  .tms-home :is(.blueprint-steps, .workshop-gallery-controls) button,
+  .tms-home .home-text-link:is(:hover, :focus-visible) span { transform: none; }
+  .tms-home .home-text-link span,
+  :is(.tms-home, .interaction-lab) .blueprint-view::after,
+  :is(.tms-home, .interaction-lab) :is(.blueprint-outline, .blueprint-metal, .blueprint-datum, .blueprint-notes, .blueprint-ring-label, .blueprint-plate-label),
+  :is(.tms-home, .interaction-lab) :is(.blueprint-steps, .workshop-gallery-controls) button,
   .home-industries li,
-  .home-material-spec > div,
   .home-faq-list summary span::after { transition: none; }
 }

@@ -21,7 +21,6 @@ import { FaqSection, QuotationSection } from "@/components/home/enquiry-sections
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeMotion } from "@/components/home/home-motion";
-import { homeMotionStyle } from "@/lib/home-motion";
 import "./home.css";
 import "./home-motion.css";
 
@@ -29,7 +28,7 @@ export const metadata = pageMetadata("/", { title: "Mould Manufacturing & Die Re
 
 export default function HomePage() {
   return (
-    <div className="tms-home" id="top" style={homeMotionStyle}>
+    <div className="tms-home" id="top">
       <a className="home-skip" href="#main-content">Skip to content</a>
       <HomeMotion />
       <SiteHeader />

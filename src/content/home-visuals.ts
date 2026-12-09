@@ -55,12 +55,25 @@ export const manufacturingVisuals = [
     },
   },
   {
-    title: "Mould development",
-    detail: "Machining and fitting establish the surfaces that will form the component.",
+    title: "Machining",
+    detail: "Milling establishes the working faces and removes material where the part geometry requires it.",
     image: mill,
   },
   {
-    title: "Finished tooling",
+    title: "Tool development",
+    detail: "The planned core, cavity and plates are machined and fitted around the part geometry.",
+    image: {
+      src: "/home/motion/blueprint-metal.webp", width: 900, height: 600,
+      alt: "Conceptual assembly showing the clamping plates and central locating ring",
+    },
+  },
+  {
+    title: "Fitting and assembly",
+    detail: "The toolmaker checks mating surfaces and moving parts as the mould is assembled.",
+    image: inspection,
+  },
+  {
+    title: "Finished mould",
     detail: "The cavity and core define the shape that the tool will impart to the plastic.",
     image: applianceTool,
   },

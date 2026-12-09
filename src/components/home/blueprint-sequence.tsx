@@ -32,7 +32,7 @@ export function BlueprintSequence() {
           unoptimized
         />
         <svg className="blueprint-notes" viewBox="0 0 900 600" aria-hidden="true">
-          <path d="M450 165 503 96h134M163 445l-30 41H35" />
+          <path d="M450 165 503 96h134M163 445l-30 41H35" pathLength="1" />
           <circle cx="450" cy="165" r="5" />
           <circle cx="163" cy="445" r="5" />
         </svg>

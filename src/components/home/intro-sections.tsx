@@ -3,9 +3,11 @@ import { MouldAnatomy } from "@/components/engineering/mould-anatomy";
 import { Masterpiece, SteelToProduct } from "@/components/engineering/tooling-visuals";
 import { SectionHeading } from "@/components/home/section-heading";
 import { BlueprintSequence } from "@/components/home/blueprint-sequence";
+import { ManufacturingStory } from "@/components/home/manufacturing-story";
 import { ToolingPhoto } from "@/components/home/tooling-photo";
-import { applianceApplications, credibility, industries, services } from "@/content/home";
-import { manufacturingVisuals, servicePhotos } from "@/content/home-visuals";
+import { applianceApplications, credibility, services } from "@/content/home";
+import { servicePhotos } from "@/content/home-visuals";
+import { industryRoutes, quoteHref } from "@/content/routes";
 import { EngineeringEntry } from "@/features/engineering-experience/engineering-entry";
 
 export function HomeHero() {
@@ -14,7 +16,10 @@ export function HomeHero() {
       <div className="shell home-hero-layout">
         <div className="home-hero-copy">
           <p className="home-label">Plastic injection mould tooling</p>
-          <h1 id="home-title">Precision in <em>every tool.</em></h1>
+          <h1 id="home-title">
+            <span className="home-hero-line"><span>Precision in</span></span>{" "}
+            <span className="home-hero-line"><em>every tool.</em></span>
+          </h1>
           <p>Plastic injection mould manufacturing and die repair in Nangloi, Delhi. Specialists in mixer grinder, juicer and kitchen appliance tooling.</p>
           <div className="home-hero-actions">
             <a className="home-button" href="#quotation">Request a Quote <span aria-hidden="true">→</span></a>
@@ -49,17 +54,17 @@ export function ServicesSection() {
           <p>From the first component brief to a mould that needs attention, TMS scopes the work around the part, the tooling and your production needs.</p>
         </div>
         <div className="home-services" data-motion-group>
-          {services.map(({ id, title, detail, action }) => {
+          {services.map(({ id, title, detail, action }, index) => {
             const photo = servicePhotos[id];
             return (
-              <article key={id}>
-                <h3>{title}</h3>
+              <article key={id} data-service={id}>
+                <h3><span aria-hidden="true">0{index + 1}</span>{title}</h3>
                 <figure>
                   <ToolingPhoto photo={photo} reveal />
                   <figcaption className="home-visual-credit">{photo.caption}</figcaption>
                 </figure>
                 <p>{detail}</p>
-                <a className="home-text-link" href="#quotation">{action} <span aria-hidden="true">→</span></a>
+                <Link className="home-text-link" href={quoteHref(id === "repair" ? "repair" : "new")} prefetch={false}>{action} <span aria-hidden="true">→</span></Link>
               </article>
             );
           })}
@@ -108,20 +113,7 @@ export function ApplianceSection() {
           <p>Mixer grinder and juicer components often depend on ribs, bosses and shaped housings. TMS manufactures the moulds that form these features.</p>
         </div>
         <SteelToProduct />
-        <div className="home-manufacturing-sequence" data-motion-group>
-          <h3>How the tooling takes shape</h3>
-          <span className="home-motion-rule" data-reveal="rule" aria-hidden="true" />
-          <ol>
-            {manufacturingVisuals.map(({ title, detail, image }) => (
-              <li key={title}>
-                <ToolingPhoto photo={image} />
-                <h4>{title}</h4>
-                <p>{detail}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="home-visual-credit">Conceptual manufacturing sequence</p>
-        </div>
+        <ManufacturingStory />
         <ul className="home-appliance-list" aria-label="Appliance applications">
           {applianceApplications.map((application) => <li key={application}>{application}</li>)}
         </ul>
@@ -139,7 +131,9 @@ export function IndustriesSection() {
           <a className="home-text-link" href="#appliance-tooling">Appliance specialization <span aria-hidden="true">↑</span></a>
         </div>
         <ul>
-          {industries.map((industry) => <li key={industry}>{industry}</li>)}
+          {industryRoutes.slice(1).map(({ slug, label }) => (
+            <li key={slug}><Link href={`/industries/${slug}`} prefetch={false}>{label}<span aria-hidden="true">→</span></Link></li>
+          ))}
         </ul>
       </div>
     </section>

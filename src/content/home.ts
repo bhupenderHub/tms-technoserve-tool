@@ -25,14 +25,6 @@ export const services = [
 
 export const applianceApplications = ["Mixer grinder components", "Juicer components", "Kitchen appliance tooling"] as const;
 
-export const industries = [
-  "Household products",
-  "Toys",
-  "Medical-device plastic components",
-  "Automotive plastic components",
-  "Custom industrial plastic components",
-] as const;
-
 export const operations = [
   {
     title: "In-house toolroom",

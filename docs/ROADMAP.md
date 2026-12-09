@@ -10,6 +10,7 @@
 | V0.6 (ready for review) | B2B pages, responsive navigation, quotation preview and content architecture | 16 routes, approved-claim boundaries, accessible interactions and production checks |
 | V0.7A (ready for review) | Enquiry API, PostgreSQL and notification outbox | Validated and idempotent persistence, browser confirmation and isolated database checks |
 | V0.7B | Private enquiry administration | Admin authentication, lifecycle operations and private attachment handling |
+| V0.7D (ready for review) | Public visual refinement and interaction lab | Six-stage manufacturing chapter, responsive motion, verified public and enquiry flows |
 | V0.8 | SEO | Metadata, canonical, sitemap, robots, structured data from verified facts, noindex preview |
 | V0.9 | QA | Lint/typecheck/build, Playwright journey tests, accessibility/performance audit |
 | V1.0 | Deployment prep | Commercial hosting chosen; verified business data, privacy and assets; explicit owner approval before deploying |
@@ -91,3 +92,13 @@ The existing homepage and detailed quotation forms submit manufacturing and repa
 - Supabase credentials, the production database role and the scheduled notification worker await provider configuration. Real mail was outside this verification. The form notice and draft retention proposal are ready for review. [Backend and setup](ENQUIRY-BACKEND.md) · [API examples](ENQUIRY-API.md)
 
 The enquiry API recognizes the current GitHub Codespaces preview and Vercel deployment origins when no explicit allowlist is configured. Explicit allowlists take precedence. The Codespaces check uses the app port and can verify the referrer when the tunnel omits Origin or normalize the tunnel’s localhost rewrite. Local preview still uses `npm run dev`.
+
+## V0.7D — Advanced CSS and motion
+
+The public website adds layered hero lettering, desktop inspection lighting, responsive navigation feedback, clearer service and industry links, and a six-stage manufacturing chapter. The chapter follows steel stock through machining, tool development, fitting and assembly, the finished mould and its corresponding component. It uses existing conceptual images. Forms gain focus, pending and confirmation cues while retaining the existing submission flow.
+
+Run `npm run dev`. Open the homepage for the public refinements or `/preview/interaction-lab` to inspect the reusable motion patterns. The lab returns 404 in the production build. [Design notes](DESIGN.md) · [Motion audit and changed components](MOTION.md) · [Asset sources](ASSETS.md)
+
+Validation covered lint, type checking, the production build, 18 unit tests, seven PostgreSQL integration tests, and the real enquiry browser journey with synthetic enquiries in isolated PostgreSQL. Chromium checked all 16 public routes at 1440, 768 and 390 px, with automated accessibility and overflow checks. Focused browser checks covered hover, keyboard, touch, back navigation, reduced-motion cleanup and development-only lab access. The engineering regression passed at both interactive widths, including the static fallback and model recovery.
+
+Captured before-and-after Chromium screenshots and a recording of the pointer light, blueprint and manufacturing chapter. Initial homepage transfer increased about 4.5 kB and CLS held steady at both measured widths. Firefox, WebKit and Lighthouse were unavailable locally. Hardware rendering and real-user Core Web Vitals remain unverified. [Measurements](MOTION.md)

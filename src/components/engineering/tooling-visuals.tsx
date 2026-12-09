@@ -16,6 +16,7 @@ export function Masterpiece() {
         <p className="masterpiece-callout cavity-callout" aria-hidden="true">Polished cavity</p>
         <p className="masterpiece-callout guide-callout" aria-hidden="true">Guide pillar</p>
       </div>
+      <span className="masterpiece-inspection-light" aria-hidden="true" />
       <figcaption>AI-generated tooling concept</figcaption>
     </figure>
   );
