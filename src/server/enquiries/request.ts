@@ -2,10 +2,10 @@ import { EnquiryError } from "./errors.ts";
 
 export const maxEnquiryBytes = 12 * 1024;
 
-function codespacesOrigin() {
-  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } = process.env;
+function codespacesOrigin(port: string) {
+  const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN } = process.env;
   if (CODESPACES !== "true" || !CODESPACE_NAME || !GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) return;
-  return `https://${CODESPACE_NAME}-${PORT || "3000"}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
+  return `https://${CODESPACE_NAME}-${port}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`;
 }
 
 function vercelOrigins() {
@@ -21,13 +21,19 @@ export function checkEnquiryRequest(request: Request) {
   const url = new URL(request.url);
   const host = request.headers.get("host");
   const localOrigins = host ? [url.origin, `${url.protocol}//${host}`] : [url.origin];
-  const previewOrigin = codespacesOrigin();
+  const port = process.env.PORT || "3000";
+  const previewOrigin = codespacesOrigin(port);
   if (previewOrigin) localOrigins.push(previewOrigin);
   const firstParty = configured?.length ? configured : [...localOrigins, ...vercelOrigins()];
   const fetchSite = request.headers.get("sec-fetch-site");
   const referrer = request.headers.get("referer");
+  // The Codespaces tunnel can rewrite a same-origin HTTPS browser POST to its local HTTP destination.
+  const localHost = `localhost:${port}`;
+  const rewrittenByCodespaces = previewOrigin && fetchSite === "same-origin" && url.protocol === "https:"
+    && host === localHost && browserOrigin === `http://${localHost}`;
   // A forwarded browser request can lose Origin at the tunnel. Verify its referrer against the same allowlist.
-  const origin = browserOrigin ?? (previewOrigin && referrer && URL.canParse(referrer) ? new URL(referrer).origin : null);
+  const origin = rewrittenByCodespaces ? previewOrigin
+    : browserOrigin ?? (previewOrigin && referrer && URL.canParse(referrer) ? new URL(referrer).origin : null);
   if (!origin || !firstParty.includes(origin) || fetchSite === "cross-site" || fetchSite === "same-site") {
     const error = new EnquiryError("FORBIDDEN_ORIGIN");
     error.cause = fetchSite === "cross-site" || fetchSite === "same-site" ? "cross_origin_fetch"

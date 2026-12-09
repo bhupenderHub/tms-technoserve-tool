@@ -126,7 +126,19 @@ test("Codespaces accepts its forwarded origin and respects an explicit allowlist
     assert.throws(() => checkEnquiryRequest(request("https://other.example.test", "same-origin", `${origin}/request-quote`)), { status: 403 });
     assert.throws(() => checkEnquiryRequest(request("https://another-workspace-3000.app.github.dev")), { status: 403 });
     assert.throws(() => checkEnquiryRequest(request(origin, "same-site")), { status: 403 });
+    const rewritten = (site = "same-origin", host = "localhost:3000", origin = "http://localhost:3000") =>
+      new Request("https://0.0.0.0:3000/api/v1/enquiries", {
+        method: "POST",
+        headers: { Host: host, Origin: origin, "Sec-Fetch-Site": site, "Content-Type": "application/json", "Idempotency-Key": key },
+      });
+    process.env.ENQUIRY_ALLOWED_ORIGINS = origin;
+    assert.equal(checkEnquiryRequest(rewritten()), key);
+    assert.throws(() => checkEnquiryRequest(rewritten("same-site")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(rewritten("none")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(rewritten("same-origin", "other.example.test")), { status: 403 });
+    assert.throws(() => checkEnquiryRequest(rewritten("same-origin", "localhost:3000", "http://localhost:3001")), { status: 403 });
     process.env.ENQUIRY_ALLOWED_ORIGINS = "https://example.test";
+    assert.throws(() => checkEnquiryRequest(rewritten()), { status: 403 });
     assert.throws(() => checkEnquiryRequest(request(origin)), { status: 403 });
     assert.equal(checkEnquiryRequest(request("https://example.test")), key);
   } finally {
