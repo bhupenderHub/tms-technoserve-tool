@@ -70,7 +70,7 @@ export function SiteNavigation() {
                 onClick={() => setState({ path, menu, panel: expanded ? null : item.id })}>
                 {item.label} <span aria-hidden="true" />
               </button>
-              <div className="site-mega" id={`navigation-${item.id}`} hidden={!expanded}>
+              <div className="site-mega" id={`navigation-${item.id}`} hidden={!expanded} inert={!expanded}>
                 <div className="site-mega-intro"><strong>{item.label}</strong><p>{item.description}</p></div>
                 <ul>
                   {item.links.map(link => (

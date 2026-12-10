@@ -1,0 +1,45 @@
+.interaction-lab {
+  --home-muted: #b9c7d2;
+  --page-ink: #f3f0e9;
+  background: #101b25;
+  color: var(--page-ink);
+}
+.interaction-lab-main { padding-block: clamp(2rem, 7vw, 6rem); }
+.interaction-lab-heading { margin-bottom: 2.5rem; }
+.interaction-lab h1 {
+  font: 700 clamp(2.85rem, 7vw, 6rem)/1 var(--font-display);
+  letter-spacing: -.06em;
+}
+.interaction-lab h2 { font: 700 clamp(1.35rem, 2.5vw, 2.15rem)/1.08 var(--font-display); letter-spacing: -.045em; }
+.interaction-lab-heading p, .interaction-demo p { margin-top: .65rem; color: var(--home-muted); }
+.interaction-lab-samples { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.interaction-demo { border-top: 1px solid #647889; padding-block: 1rem; min-width: 0; }
+.interaction-demo figure { margin-top: .75rem; }
+.interaction-demo figcaption { margin-top: .4rem; color: var(--home-muted); font: .76rem var(--font-mono); }
+.interaction-lab-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin-top: 1rem; }
+.interaction-lab .site-action { padding: .65rem .8rem; background: #ed9c66; color: #121a22; font-weight: 750; }
+.interaction-lab .site-action:disabled { background: #2d3d47; color: #d1d9de; cursor: not-allowed; }
+.interaction-lab-blueprint { margin-block-start: 3rem; }
+.interaction-lab-blueprint .blueprint-figure { margin-block-start: 1rem; max-width: 52rem; }
+.interaction-lab :is(.interaction-sweep, .interaction-perspective) .home-photo-frame { aspect-ratio: 2 / 1; }
+.interaction-lab .home-hero-line { overflow: clip; }
+.interaction-perspective { perspective: 48rem; }
+.interaction-perspective .home-photo-frame { transform-origin: 35% 62%; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .interaction-perspective .home-photo-frame { transition: transform var(--motion-standard) var(--motion-image-ease), clip-path var(--motion-standard) var(--motion-image-ease); clip-path: inset(0); }
+  .interaction-perspective:hover .home-photo-frame { transform: rotateY(-5deg) rotateX(3deg); clip-path: inset(0 1% 0 0); }
+  .interaction-sweep .home-photo-frame::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 24%, #faf3df38 48%, transparent 64%);
+    transform: translateX(-100%);
+    pointer-events: none;
+    content: "";
+  }
+  .interaction-sweep:hover .home-photo-frame::after { animation: lab-light var(--motion-light) var(--motion-image-ease) both; }
+}
+@keyframes lab-light { to { transform: translateX(100%); } }
+@media (max-width: 43rem) {
+  .interaction-lab-samples { grid-template-columns: minmax(0, 1fr); }
+}

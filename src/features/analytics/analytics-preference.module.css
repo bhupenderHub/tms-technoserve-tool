@@ -1,0 +1,30 @@
+.preference {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  margin-block: 1rem;
+  color: inherit;
+  font-size: .85rem;
+}
+
+.preference button {
+  padding: .5rem .7rem;
+  border: 1px solid currentColor;
+  font: inherit;
+  cursor: pointer;
+}
+
+.preference button[aria-pressed="true"] {
+  color: #101820;
+  background: #ff9c63;
+}
+
+.preference button:focus-visible {
+  outline: 2px solid #ff9c63;
+  outline-offset: 3px;
+}
+
+.preference p {
+  margin: 0;
+  max-width: 60ch;
+}

@@ -1,0 +1,29 @@
+# Production and test configuration
+
+Configure values in the deployment secret store and keep `.env` ignored. The build and running application need consistent production domain, indexing and intake settings. Use Node 24.x. The requested Vercel Production origin is `https://tms-technoserver-tool.vercel.app`. The development command reads normal Next.js environment files. Prisma's CLI and the standalone worker load `.env` or explicit platform settings.
+
+| Name | Visibility and requirement | Development and production behavior |
+| --- | --- | --- |
+| `SITE_URL` | Public origin, required before launch | Leave unset for local development. Use the verified bare HTTPS origin at production build and runtime. Path, query, credentials, nondefault port and known checkout preview origins are rejected. |
+| `SITE_INDEXABLE` | Public behavior, production opt-in | Leave blank or false in previews. Use true only in the approved live deployment. Development, Codespaces and Vercel previews remain noindex. |
+| `DATABASE_URL` | Server secret, required for enquiries and readiness | Use disposable loopback PostgreSQL locally. Production and any database-enabled Vercel Preview use a transaction-pooler URL and a restricted runtime role. Runtime rejects Vercel loopback URLs, ambiguous TLS options and connections without `sslmode=verify-full`. The URL must use PostgreSQL and include `schema=tms_enquiries`. Keep Production and Preview credentials separate. Leave unset for the informational launch if verification is pending. |
+| `DIRECT_URL` | Server secret, required for migrations | Use disposable PostgreSQL locally. Use direct or session mode with the migration role and the required schema parameter. Supply only to the authorized release operator, outside Vercel. Application startup and builds run no migrations. |
+| `ENQUIRY_INTAKE_ENABLED` | Server control, required to take hosted enquiries | Normal local development is enabled by default. Preview and production builds require an explicit `true`. Use `false` during informational soft launch or maintenance. Redeploy after changing it. |
+| `ENQUIRY_ALLOWED_ORIGINS` | Server setting, recommended explicit production value | Use a comma-separated list of exact origins. Canonical and trusted Vercel-assigned aliases can be inferred. Localhost and configured Codespaces tunnel defaults are supported. |
+| `ENQUIRY_CLIENT_IP_HEADER`, `ENQUIRY_RATE_SECRET` | Optional server setting and secret | Configure only if ingress overwrites this header with one valid client IP. Minimum secret length is 32. Otherwise rely on the shared application bucket and verified ingress controls. |
+| `ENQUIRY_NOTIFICATION_MODE` | Server setting, required for the worker | Configure this on the private standalone scheduled worker. Use development mode only on a disposable loopback target. Use resend for verified delivery. Leave blank when worker is intentionally inactive in review environments. |
+| `ENQUIRY_NOTIFICATION_FROM`, `ENQUIRY_NOTIFICATION_TO` | Restricted server settings for Resend | Both require valid email addresses. Configure the approved sender/domain and private recipient with the provider. |
+| `RESEND_API_KEY` | Server secret for Resend | Use the provider key for the approved environment, with no live mail in CI. Replace or revoke at the provider if exposed. |
+| `GA4_MEASUREMENT_ID`, `GA4_API_SECRET` | Optional production stream ID and server secret | Both are required to enable the consent control and relay. The stream ID must have GA4 format. Use an approved stream and analytics ingress limits. |
+| `GA4_ALLOWED_CAMPAIGNS` | Optional publicly observable values | Approved comma-separated lowercase slugs of up to 32 characters. Values require a letter. Keep customer identifiers outside campaign codes. |
+| `TMS_REGISTERED_NAME`, `TMS_STREET_ADDRESS`, `TMS_POSTAL_CODE` | Public content, owner approval required | Missing values are omitted. Full address needs the confirmed street and a valid six-digit PIN. |
+| `TMS_PUBLIC_PHONE`, `TMS_PUBLIC_EMAIL`, `TMS_PUBLIC_WHATSAPP` | Public content, verify before launch | Links appear only with valid input. Use an approved international WhatsApp number and business contact channels. |
+| `TMS_BUSINESS_HOURS`, `TMS_SERVICE_AREAS` | Optional verified public content | Hours are a display string; use a comma-separated list of real service areas. |
+| `TMS_PUBLIC_MAP_URL`, `TMS_MAP_LATITUDE`, `TMS_MAP_LONGITUDE` | Optional verified public workshop location | HTTPS map URL, or a verified coordinate pair within legal ranges and a complete address. |
+| `TMS_GOOGLE_BUSINESS_URL`, `TMS_SOCIAL_URLS` | Optional public links | Use owner-controlled HTTPS links. Social URLs can be comma-separated. |
+| `VERCEL_*`, `CODESPACES`, `CODESPACE_NAME`, `GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN`, `PORT` | Platform-generated runtime values | Provider values govern deployment-origin inference. Preserve automatic Vercel environment variables for previews or use an explicit allowlist. |
+| `TEST_SITE_URL`, `TEST_DATABASE_URL`, `TEST_CANONICAL_ORIGIN`, `TEST_INDEXABLE`, `TEST_READY`, `TEST_DEV_SITE_URL`, `CHROMIUM_PATH`, `SCREENSHOT_DIR` | Local and CI settings | Keep tests on disposable loopback services. Integration fixtures require loopback and the exact `tms_enquiries_test` database. Canonical, indexing and readiness flags describe the app fixture. |
+
+There are no admin authentication or attachment storage variables. For Search Console verify the domain property with DNS after owner approval, or use a supported URL-prefix verification method for the Vercel hostname. This application does not require a verification secret to build. Production owner approval covers the website, database hosting, notification or private handoff, and any optional analytics. [Launch checklist](PRODUCTION-LAUNCH-CHECKLIST.md)
+
+See [Vercel deployment steps](VERCEL-DEPLOYMENT.md) for Production, Preview and migration scopes.

@@ -46,7 +46,7 @@ export function MouldAnatomy({ eager = false, assembly = conceptualMould }: { ea
               width={width}
               height={height}
               loading={eager ? "eager" : "lazy"}
-              unoptimized
+              sizes="(max-width: 768px) 90vw, (max-width: 1440px) 48vw, 680px"
               style={{ "--assembly-travel": part.travel, zIndex: parts.length - index } as CSSProperties}
               data-dimmed={selected !== null && selected !== part.id}
               data-active={selected === part.id}

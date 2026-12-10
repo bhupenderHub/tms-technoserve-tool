@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PreviewHeader } from "@/components/preview/preview-header";
 import { HeroPrototype } from "@/components/preview/hero-prototype";
 import { heroPreviews } from "@/content/hero-previews";
+import { isPublicDeployment } from "@/lib/search-settings";
 import "./preview.css";
 
 type PreviewPageProps = { params: Promise<{ concept: string }> };
@@ -10,12 +11,13 @@ type PreviewPageProps = { params: Promise<{ concept: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
+  if (isPublicDeployment()) return [];
   return heroPreviews.map(({ slug }) => ({ concept: slug }));
 }
 
 export async function generateMetadata({ params }: PreviewPageProps): Promise<Metadata> {
   const { concept } = await params;
-  const preview = heroPreviews.find(({ slug }) => slug === concept);
+  const preview = isPublicDeployment() ? undefined : heroPreviews.find(({ slug }) => slug === concept);
   if (!preview) return notFound();
 
   return {
@@ -27,7 +29,7 @@ export async function generateMetadata({ params }: PreviewPageProps): Promise<Me
 
 export default async function PreviewPage({ params }: PreviewPageProps) {
   const { concept } = await params;
-  const preview = heroPreviews.find(({ slug }) => slug === concept);
+  const preview = isPublicDeployment() ? undefined : heroPreviews.find(({ slug }) => slug === concept);
   if (!preview) return notFound();
 
   return (

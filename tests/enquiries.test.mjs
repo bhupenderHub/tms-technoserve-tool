@@ -76,6 +76,8 @@ test("API error mapping hides database internals", () => {
   assert.equal(unknown.status, 500);
   assert.doesNotMatch(unknown.message, /confidential/);
   assert.equal(safeEnquiryError({ code: "P2024" }).status, 503);
+  assert.equal(safeEnquiryError({ code: "P2010", meta: { driverAdapterError: { cause: { kind: "DatabaseNotReachable" } } } }).status, 503);
+  assert.equal(safeEnquiryError({ code: "P2010", meta: { driverAdapterError: { cause: { kind: "postgres" } } } }).status, 500);
   const validation = new EnquiryError("INVALID_FIELDS", { component: "Required" });
   assert.equal(safeEnquiryError(validation), validation);
 });
@@ -194,4 +196,38 @@ test("JSON body size is enforced for both declared and streamed bodies", async (
   await assert.rejects(() => readEnquiryJson(new Request(url, { method: "POST", body: stream, duplex: "half" })), { status: 413 });
   await assert.rejects(() => readEnquiryJson(new Request(url, { method: "POST", body: "{" })), { status: 400 });
   assert.deepEqual(await readEnquiryJson(new Request(url, { method: "POST", body: "{}" })), {});
+});
+
+test("configured production canonical origin is accepted independently of the indexing flag", () => {
+  const keys = ["SITE_URL", "ENQUIRY_ALLOWED_ORIGINS", "CODESPACES", "VERCEL_ENV", "VERCEL_TARGET_ENV", "NODE_ENV"];
+  const previous = new Map(keys.map(name => [name, process.env[name]]));
+  const canonical = "https://tooling.example";
+  const key = randomUUID();
+  try {
+    for (const name of keys) delete process.env[name];
+    process.env.SITE_URL = canonical;
+    process.env.NODE_ENV = "production";
+    const browserRequest = new Request("https://127.0.0.1:3000/api/v1/enquiries", {
+      method: "POST", headers: { Origin: canonical, "Content-Type": "application/json", "Idempotency-Key": key },
+    });
+    assert.equal(checkEnquiryRequest(browserRequest), key);
+    const unconfiguredOrigin = new Request("http://127.0.0.1:3000/api/v1/enquiries", {
+      method: "POST", headers: { Origin: "https://other.example", "Content-Type": "application/json", "Idempotency-Key": key },
+    });
+    assert.throws(() => checkEnquiryRequest(unconfiguredOrigin), { status: 403 });
+  } finally {
+    for (const [name, value] of previous) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  }
+});
+
+test("a stalled body times out and releases its reader", async () => {
+  let cancelled = false;
+  const body = new ReadableStream({ cancel() { cancelled = true; } });
+  const request = new Request("http://127.0.0.1/api/v1/enquiries", { method: "POST", body, duplex: "half" });
+  await assert.rejects(readEnquiryJson(request, 20), { status: 408 });
+  assert.equal(cancelled, true);
+  assert.equal(request.body.locked, false);
 });

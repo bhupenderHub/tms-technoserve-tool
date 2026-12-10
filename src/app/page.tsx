@@ -1,5 +1,6 @@
-import { images } from "@/content/site-copy";
-import { site } from "@/content/site";
+import { JsonLd } from "@/features/seo/json-ld";
+import { businessGraph } from "@/features/seo/structured-data";
+import { getSearchSettings } from "@/lib/search-settings";
 import { pageMetadata } from "@/lib/metadata";
 import {
   AnatomySection,
@@ -21,16 +22,17 @@ import { FaqSection, QuotationSection } from "@/components/home/enquiry-sections
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { HomeMotion } from "@/components/home/home-motion";
-import { homeMotionStyle } from "@/lib/home-motion";
 import "./home.css";
 import "./home-motion.css";
 
-export const metadata = pageMetadata("/", { title: "Mould Manufacturing & Die Repair in Delhi", description: site.description, image: images.mould });
+export const metadata = pageMetadata("/", { title: "Mould Manufacturing & Die Repair in Delhi", description: "Custom plastic injection mould manufacturing and existing mould and die repair in Nangloi, Delhi, with a focus on mixer grinder and juicer components." });
 
 export default function HomePage() {
+  const { origin, indexable } = getSearchSettings();
   return (
-    <div className="tms-home" id="top" style={homeMotionStyle}>
+    <div className="tms-home" id="top">
       <a className="home-skip" href="#main-content">Skip to content</a>
+      {indexable && origin && <JsonLd data={businessGraph(origin)} />}
       <HomeMotion />
       <SiteHeader />
       <main id="main-content" tabIndex={-1}>

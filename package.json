@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "next dev",
@@ -21,7 +21,12 @@
     "pretypecheck": "npm run db:generate",
     "enquiries:notify": "node --experimental-strip-types scripts/process-enquiry-outbox.ts",
     "test:integration": "node --experimental-strip-types --test tests/enquiries.integration.mjs",
-    "test:enquiry-browser": "node --experimental-strip-types tests/enquiry-browser.mjs"
+    "test:enquiry-browser": "node --experimental-strip-types tests/enquiry-browser.mjs",
+    "test:seo-browser": "node --experimental-strip-types tests/seo-browser.mjs",
+    "test:analytics-browser": "node --experimental-strip-types tests/analytics-browser.mjs",
+    "test:motion-browser": "node --experimental-strip-types tests/motion-browser.mjs",
+    "test:production-browser": "node --experimental-strip-types tests/production-browser.mjs",
+    "test:soft-launch-browser": "node --experimental-strip-types tests/soft-launch-browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.0",
@@ -56,5 +61,10 @@
     "prisma": "7.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6"
+    }
   }
 }

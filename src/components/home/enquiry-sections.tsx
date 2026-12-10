@@ -1,6 +1,9 @@
 import { QuotationForm } from "@/components/home/quotation-form";
 import { SectionHeading } from "@/components/home/section-heading";
-import { frequentlyAskedQuestions, toolroomLocation } from "@/content/home";
+import { contactDetails } from "@/content/contact";
+import { EnquiryIntakePaused } from "@/features/enquiries/intake-paused";
+import { enquiryIntakeEnabled } from "@/server/enquiries/intake";
+import { frequentlyAskedQuestions } from "@/content/home";
 
 export function FaqSection() {
   return (
@@ -27,9 +30,9 @@ export function QuotationSection() {
         <div>
           <SectionHeading id="quotation-title" label="Quotations & contact">Tell us about your tool.</SectionHeading>
           <p>Start with the component and the work you need. For a repair, describe where the issue appears and what you see during production.</p>
-          <address>{toolroomLocation}</address>
+          <address>{contactDetails().addressLabel}</address>
         </div>
-        <QuotationForm />
+        {enquiryIntakeEnabled() ? <QuotationForm /> : <EnquiryIntakePaused />}
       </div>
     </section>
   );

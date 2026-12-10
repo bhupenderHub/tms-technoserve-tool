@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { ToolingPhoto } from "@/components/home/tooling-photo";
-import { workshopViews } from "@/content/home-visuals";
+import type { ToolingPhoto as Photo } from "@/content/home-visuals";
 
-export function WorkshopGallery() {
+type WorkshopView = Photo & { label: string; caption: string };
+
+export function WorkshopGallery({ views }: { views: readonly WorkshopView[] }) {
   const [selected, setSelected] = useState(0);
-  const view = workshopViews[selected];
+  const view = views[selected];
 
   return (
     <div className="workshop-gallery">
       <div className="workshop-gallery-controls" role="group" aria-label="Workshop gallery">
-        {workshopViews.map(({ label }, index) => (
+        {views.map(({ label }, index) => (
           <button key={label} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)}>
             {label}
           </button>

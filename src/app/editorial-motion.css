@@ -1,0 +1,324 @@
+/* Shared interaction surfaces. Stationary hit areas keep focus and touch predictable. */
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit),
+.site-main-header .site-nav-quote {
+  position: relative;
+  isolation: isolate;
+  transition: background-color var(--motion-response), border-color var(--motion-response), color var(--motion-response);
+}
+
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit)::before,
+.site-main-header .site-nav-quote::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(100deg, #ffffff08, #ffffff38);
+  transition: transform var(--motion-standard) var(--motion-ease);
+  pointer-events: none;
+  content: "";
+}
+
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit):not(:disabled):is(:hover, :focus-visible)::before,
+.site-main-header .site-nav-quote:is(:hover, :focus-visible)::before { transform: scaleX(1); }
+
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit) > span,
+.site-main-header .site-nav-quote > span,
+.site-industry-gallery h3 a > span,
+.home-industries li a > span {
+  display: inline-block;
+  transition: translate var(--motion-response) var(--motion-ease);
+}
+
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit):not(:disabled):is(:hover, :focus-visible) > span,
+.site-main-header .site-nav-quote:is(:hover, :focus-visible) > span,
+.site-industry-gallery h3 a:is(:hover, :focus-visible) > span,
+.home-industries li a:is(:hover, :focus-visible) > span { translate: 3px 0; }
+
+:is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit):not(:disabled):active,
+.site-main-header .site-nav-quote:active { box-shadow: inset 0 2px 0 #191d2466; }
+
+.site-nav > a:not(.site-nav-quote), .site-nav-trigger { position: relative; }
+.site-nav > a:not(.site-nav-quote)::after, .site-nav-trigger::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--color-copper-light);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+  transition: transform var(--motion-standard) var(--motion-ease);
+  content: "";
+}
+.site-nav > a:not(.site-nav-quote):is([aria-current], :hover, :focus-visible)::after,
+.site-nav-trigger:is([data-active="true"], [aria-expanded="true"], :hover, :focus-visible)::after { transform: scaleX(1); }
+.site-main-header .site-nav-trigger span { transition: transform var(--motion-standard) var(--motion-mechanical-ease); }
+.site-main-header .site-mega li a { transition: background-color var(--motion-response), border-color var(--motion-response); }
+.site-main-header .site-mega li a:is(:hover, :focus-visible) { border-top-color: var(--color-copper-light); }
+
+@media (min-width: 57.01rem) {
+  :root { scroll-padding-top: 4.85rem; }
+  :is(.tms-home, .site-interior, .interaction-lab) > .site-main-header { position: sticky; top: 0; }
+}
+
+.home-hero .masterpiece-inspection-light { display: none; }
+.home-hero .home-hero-line { display: block; }
+.home-hero-line > :is(span, em) { display: block; }
+.home-hero .home-hero-copy h1 { animation: none; }
+
+.home-services article h3 { display: flex; gap: .7rem; align-items: baseline; }
+.home-services article h3 > span {
+  color: var(--home-accent);
+  font: .72rem/1.2 var(--font-mono);
+  letter-spacing: .09em;
+}
+
+.home-services article[data-service="repair"] .home-photo-frame { border-inline-start: 3px solid #854016; }
+.home-services article[data-service="manufacturing"] .home-photo-frame { border-block-start: 3px solid #536d7b; }
+
+.site-media > div,
+.home-services .home-photo-frame,
+.steel-image { position: relative; overflow: hidden; isolation: isolate; }
+
+:is(.site-media > div, .home-services .home-photo-frame, .steel-image)::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 1px solid #ed9c6680;
+  background: linear-gradient(135deg, #eab18b18, transparent 44%);
+  opacity: 0;
+  transform: scaleX(.97);
+  transform-origin: left;
+  pointer-events: none;
+  transition: opacity var(--motion-standard), transform var(--motion-standard) var(--motion-image-ease);
+  content: "";
+}
+
+:is(.site-media > div, .home-services .home-photo-frame, .steel-image) > img {
+  scale: 1;
+  transition: scale var(--motion-scene) var(--motion-image-ease);
+}
+.home-services article[data-service="repair"] img { transform-origin: 72% 58%; }
+.home-services article[data-service="manufacturing"] img { transform-origin: 46% 46%; }
+
+:is(.home-services article, .site-industry-gallery li, .site-editorial-grid, .interaction-demo):focus-within
+:is(.home-photo-frame, .site-media > div)::after { transform: none; opacity: 1; }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.home-services article, .site-industry-gallery li, .site-editorial-grid, .interaction-demo):hover
+  :is(.home-photo-frame, .site-media > div)::after,
+  .steel-visual:hover .steel-image::after { transform: none; opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.home-services article, .site-industry-gallery li, .site-hero, .site-repair-overview, .interaction-demo):hover
+  :is(.home-photo-frame, .site-media > div) > img,
+  .steel-visual:hover img { scale: 1.035; }
+  .site-industry-gallery:has(li:hover) li:not(:hover, :focus-within) figure { opacity: .82; }
+}
+.site-industry-gallery figure { transition: opacity var(--motion-standard); }
+
+.home-industries li a { display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 2.75rem; }
+.home-industries li a > span { color: var(--home-accent); }
+
+.site-interior .site-hero-wide .site-media > div {
+  border-inline: 1px solid #5c6e7d;
+  border-block-end: 1px solid #5c6e7d;
+}
+.site-interior .site-engineering-detail .site-media > div,
+.tms-home .blueprint-view {
+  background-color: #101f2d;
+  background-image: repeating-linear-gradient(0deg, #9ab5ca17 0 1px, transparent 1px 24px),
+                    repeating-linear-gradient(90deg, #9ab5ca17 0 1px, transparent 1px 24px);
+}
+.home-hero + .home-credibility { position: relative; }
+.home-hero + .home-credibility::before {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, #ed9c66, transparent 68%);
+  content: "";
+}
+
+/* The six stages stay in document order. The caption is the only sticky content. */
+.home-manufacturing-sequence, .interaction-lab .home-manufacturing-sequence {
+  --story-accent: #efad7d;
+  --home-muted: #b9c7d1;
+  display: grid;
+  grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr);
+  gap: clamp(1.35rem, 5vw, 4.5rem);
+  margin-block-start: clamp(2.3rem, 6vw, 5rem);
+  padding: clamp(1.2rem, 4vw, 3.75rem);
+  background: #121f2a;
+  color: #f3f0e9;
+  border-block-start: 2px solid #c9865d;
+}
+.manufacturing-story-intro {
+  position: sticky;
+  top: 7rem;
+  align-self: start;
+  max-width: 19rem;
+}
+.home-manufacturing-sequence .manufacturing-story-intro h3 {
+  font: 700 clamp(1.95rem, 3.3vw, 3.65rem)/.97 var(--font-display);
+  letter-spacing: -.06em;
+  text-wrap: balance;
+}
+.home-manufacturing-sequence .manufacturing-story-intro p,
+.home-section .home-manufacturing-sequence .manufacturing-stage p { color: var(--home-muted); }
+
+.home-manufacturing-sequence ol { position: relative; border-inline-start: 1px solid #53616b; }
+.manufacturing-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(0, 1.32fr);
+  align-items: center;
+  gap: clamp(.6rem, 2.3vw, 1.8rem);
+  padding: 1rem 0 1rem clamp(.8rem, 2.5vw, 1.9rem);
+  border-block-end: 1px solid #384958;
+}
+.manufacturing-stage::before {
+  position: absolute;
+  inset: .6rem auto .6rem -1px;
+  width: 2px;
+  background: var(--story-accent);
+  transform-origin: top;
+  content: "";
+}
+.manufacturing-stage-index { color: var(--story-accent); font: .75rem/1 var(--font-mono); }
+.manufacturing-stage h4 { margin-block: .4rem .2rem; font: 700 clamp(1.08rem, 1.85vw, 1.58rem)/1.12 var(--font-display); letter-spacing: -.035em; }
+.manufacturing-stage-copy p { font-size: .85rem; }
+.manufacturing-stage .home-photo-frame { aspect-ratio: 3 / 2; border: 1px solid #597184; }
+.manufacturing-stage:nth-child(3) .home-photo-frame { border-color: #a9c1d8; }
+
+.tms-home .home-material-spec details { border-block-start: 1px solid var(--home-rule); }
+.tms-home .home-material-spec details:last-child { border-block-end: 1px solid var(--home-rule); }
+.tms-home .home-material-spec summary {
+  display: flex;
+  min-height: 3.25rem;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  color: var(--home-ink);
+  font: 700 1.08rem/1.35 var(--font-display);
+}
+.home-material-spec summary::marker { content: ""; }
+.home-material-spec summary span::after { content: "+"; color: var(--home-accent); }
+.home-material-spec details[open] summary span::after { content: "−"; }
+.home-material-spec details[open] summary { color: var(--home-accent); }
+.home-material-spec details p { padding-block: 0 .9rem; font-size: .94rem; }
+.site-interior .site-material-table tbody tr:hover { background: #ebe5d9; }
+
+:is(.tms-home, .site-interior) .quote-fields :is(input, select, textarea) {
+  transition: background-color var(--motion-response), border-color var(--motion-response);
+}
+:is(.tms-home, .site-interior) .quote-fields :is(input, select, textarea):focus { background: #233746; }
+:is(.tms-home, .site-interior) .quote-form button:disabled { background: #e3b08e; color: #32261e; }
+:is(.tms-home, .site-interior) .quote-form button[aria-busy="true"] { background: #263746; color: #f2e5db; border-color: #a4aeb8; }
+.quote-feedback [role="status"]:has(strong) { border-inline-start: 2px solid #a7c0a0; padding-inline-start: .75rem; }
+.quote-feedback [role="alert"]:not(:empty) { border-inline-start: 2px solid #ffb2a2; padding-inline-start: .75rem; }
+
+@keyframes tms-editorial-line { from { transform: translate3d(0, .24em, 0); } to { transform: translate3d(0, 0, 0); } }
+@keyframes tms-route-heading { from { transform: translateY(.3rem); } to { transform: translateY(0); } }
+@keyframes tms-menu-in { from { opacity: .65; translate: 0 -.35rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes tms-draw-datum { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tms-stage-rule { from { transform: scaleY(.18); opacity: .5; } to { transform: scaleY(1); opacity: 1; } }
+@keyframes tms-header-rule { to { border-bottom-color: #776454; background: #0d1923; } }
+@keyframes tms-pending-indicator { from { transform: scaleX(.2); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-main-header .site-mega:not([hidden]) { animation: tms-menu-in var(--motion-standard) var(--motion-ease) both; }
+  @supports (transition-behavior: allow-discrete) {
+    .site-main-header .site-mega {
+      opacity: 1;
+      translate: 0 0;
+      transition: opacity var(--motion-response), translate var(--motion-standard) var(--motion-ease),
+                  display var(--motion-standard) allow-discrete;
+    }
+    .site-main-header .site-mega:not([hidden]) { animation: none; }
+    .site-main-header .site-mega[hidden] { opacity: 0; translate: 0 -.35rem; pointer-events: none; }
+    @starting-style {
+      .site-main-header .site-mega:not([hidden]) { opacity: 0; translate: 0 -.35rem; }
+    }
+  }
+  .quote-fields > :has([name="damage"], [name="urgency"]) {
+    animation: tms-route-heading var(--motion-response) var(--motion-ease);
+  }
+  .blueprint-figure[data-stage="4"] .blueprint-notes path { stroke-dasharray: 1; animation: tms-draw-datum var(--motion-scene) var(--motion-mechanical-ease) both; }
+  :is(.tms-home, .site-interior) .quote-form button[aria-busy="true"]::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-copper-light);
+    transform-origin: left;
+    animation: tms-pending-indicator var(--motion-scene) var(--motion-mechanical-ease) 3 alternate both;
+    content: "";
+  }
+  @supports (animation-timeline: view()) {
+    .manufacturing-stage::before {
+      animation: tms-stage-rule linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 38%;
+    }
+  }
+}
+@media (max-width: 57rem) and (prefers-reduced-motion: no-preference) {
+  .site-main-header .site-nav[data-mobile="true"] { animation: tms-menu-in var(--motion-standard) var(--motion-ease) both; }
+}
+@media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+  .home-hero .home-hero-line { overflow: clip; padding-block-end: .1em; margin-block-end: -.1em; }
+  .home-hero-line > :is(span, em) { animation: tms-editorial-line var(--motion-cinematic) var(--motion-ease) both; }
+  .home-hero-line:nth-of-type(2) em { animation-delay: var(--motion-stagger); }
+  .site-hero-copy h1 { animation: tms-route-heading var(--motion-entrance) var(--motion-ease); }
+}
+@media (min-width: 57.01rem) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll(root block)) {
+    .site-main-header {
+      animation: tms-header-rule linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 120px;
+    }
+  }
+}
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-hero .masterpiece-inspection-light {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: min(31vw, 27rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, #aebfce36, transparent 68%);
+    opacity: 0;
+    transition: opacity var(--motion-standard);
+    pointer-events: none;
+  }
+  .home-hero .masterpiece-inspection-light[data-active] { opacity: .8; }
+}
+@media (max-width: 57rem) {
+  .home-manufacturing-sequence, .interaction-lab .home-manufacturing-sequence { grid-template-columns: minmax(0, 1fr); }
+  .manufacturing-story-intro { position: static; max-width: 24rem; }
+}
+@media (max-width: 37rem) {
+  .manufacturing-stage { grid-template-columns: minmax(0, 1fr); padding-block: .9rem; }
+  .manufacturing-stage .home-photo-frame { aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit, .home-photo-frame, .steel-image, .site-media > div),
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit, .home-photo-frame, .steel-image, .site-media > div)::before,
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-photo-frame, .steel-image, .site-media > div)::after,
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-photo-frame, .steel-image, .site-media > div) > img,
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit):not(:disabled):is(:hover, :focus-visible) > span,
+  .site-main-header :is(a, button)::after,
+  .site-main-header :is(a, button)::before,
+  .site-main-header :is(a, button) > span,
+  .site-main-header .site-mega li a,
+  .site-industry-gallery :is(figure, h3 a > span),
+  .home-industries li a > span,
+  .quote-fields :is(input, select, textarea) { transition: none; translate: none; scale: 1; }
+  :is(.tms-home, .site-interior, .interaction-lab) :is(.home-button, .site-action, .quote-submit):not(:disabled):is(:hover, :focus-visible) > span,
+  .site-main-header .site-nav-quote:is(:hover, :focus-visible) > span,
+  .site-industry-gallery h3 a:is(:hover, :focus-visible) > span,
+  .home-industries li a:is(:hover, :focus-visible) > span { translate: none; }
+}

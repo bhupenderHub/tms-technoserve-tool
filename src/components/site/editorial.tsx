@@ -3,11 +3,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import type { EditorialImage, Faq, TextItem } from "@/content/site-copy";
 
-type Crumb = { label: string; href?: string };
+import { JsonLd } from "@/features/seo/json-ld";
+import { breadcrumbGraph, type Breadcrumb } from "@/features/seo/structured-data";
+import { getSearchSettings } from "@/lib/search-settings";
 
-export function Breadcrumbs({ items }: { items: readonly Crumb[] }) {
+export function Breadcrumbs({ items }: { items: readonly Breadcrumb[] }) {
+  const { origin, indexable } = getSearchSettings();
   return (
     <nav className="site-breadcrumb" aria-label="Breadcrumb">
+      {indexable && origin && <JsonLd data={breadcrumbGraph(origin, items)} />}
       <ol>
         <li><Link href="/" prefetch={false}>Home</Link></li>
         {items.map(({ label, href }) => <li key={label}>
@@ -24,13 +28,13 @@ export function Action({ href, children, secondary = false }: { href: string; ch
   </Link>;
 }
 
-export function EditorialMedia({ image, priority = false }: { image: EditorialImage; priority?: boolean }) {
+export function EditorialMedia({ image, priority = false, sizes = "(max-width: 690px) 90vw, (max-width: 1200px) 48vw, 620px" }: { image: EditorialImage; priority?: boolean; sizes?: string }) {
   return (
     <figure className="site-media">
       <div>
         <Image src={image.src} alt={image.alt} width={image.width} height={image.height}
           style={image.position ? { objectPosition: image.position } : undefined}
-          preload={priority} unoptimized />
+          preload={priority} fetchPriority={priority ? "high" : undefined} sizes={sizes} />
       </div>
       <figcaption>{image.credit}</figcaption>
     </figure>
@@ -38,7 +42,7 @@ export function EditorialMedia({ image, priority = false }: { image: EditorialIm
 }
 
 export function PageHero({ title, lead, label, trail, image, composition = "split", children }: {
-  title: string; lead: string; label?: string; trail: readonly Crumb[]; image?: EditorialImage;
+  title: string; lead: string; label?: string; trail: readonly Breadcrumb[]; image?: EditorialImage;
   composition?: "split" | "wide"; children?: ReactNode;
 }) {
   return (
@@ -52,7 +56,7 @@ export function PageHero({ title, lead, label, trail, image, composition = "spli
             <p className="site-hero-lead">{lead}</p>
             {children && <div className="site-actions">{children}</div>}
           </div>
-          {image && <EditorialMedia image={image} priority />}
+          {image && <EditorialMedia image={image} priority sizes={composition === "wide" ? "(max-width: 1360px) 90vw, 1280px" : undefined} />}
         </div>
       </div>
     </section>

@@ -10,9 +10,10 @@
 | V0.6 (ready for review) | B2B pages, responsive navigation, quotation preview and content architecture | 16 routes, approved-claim boundaries, accessible interactions and production checks |
 | V0.7A (ready for review) | Enquiry API, PostgreSQL and notification outbox | Validated and idempotent persistence, browser confirmation and isolated database checks |
 | V0.7B | Private enquiry administration | Admin authentication, lifecycle operations and private attachment handling |
+| V0.7D (ready for review) | Public visual refinement and interaction lab | Six-stage manufacturing chapter, responsive motion, verified public and enquiry flows |
 | V0.8 | SEO | Metadata, canonical, sitemap, robots, structured data from verified facts, noindex preview |
-| V0.9 | QA | Lint/typecheck/build, Playwright journey tests, accessibility/performance audit |
-| V1.0 | Deployment prep | Commercial hosting chosen; verified business data, privacy and assets; explicit owner approval before deploying |
+| V0.9 (audited, launch gated) | Production readiness, application hardening and QA | Reproducible builds and isolated testing. Owner and hosting gates before V1.0 |
+| V1.0 (prepared locally) | Vercel informational soft launch | Verified candidate locally, publish approved GitHub revision and rehearse on the requested host with intake and indexing paused |
 | V2.0 | Optional admin / quoting / job tracking | Separate scope after real lead demand |
 
 At each milestone record actual test results, changed files, screenshots if available, remaining gaps and approval status.
@@ -91,3 +92,38 @@ The existing homepage and detailed quotation forms submit manufacturing and repa
 - Supabase credentials, the production database role and the scheduled notification worker await provider configuration. Real mail was outside this verification. The form notice and draft retention proposal are ready for review. [Backend and setup](ENQUIRY-BACKEND.md) · [API examples](ENQUIRY-API.md)
 
 The enquiry API recognizes the current GitHub Codespaces preview and Vercel deployment origins when no explicit allowlist is configured. Explicit allowlists take precedence. The Codespaces check uses the app port and can verify the referrer when the tunnel omits Origin or normalize the tunnel’s localhost rewrite. Local preview still uses `npm run dev`.
+
+## V0.7D — Advanced CSS and motion
+
+The public website adds layered hero lettering, desktop inspection lighting, responsive navigation feedback, clearer service and industry links, and a six-stage manufacturing chapter. The chapter follows steel stock through machining, tool development, fitting and assembly, the finished mould and its corresponding component. It uses existing conceptual images. Forms gain focus, pending and confirmation cues while retaining the existing submission flow.
+
+Run `npm run dev`. Open the homepage for the public refinements or `/preview/interaction-lab` to inspect the reusable motion patterns. The lab returns 404 in the production build. [Design notes](DESIGN.md) · [Motion audit and changed components](MOTION.md) · [Asset sources](ASSETS.md)
+
+Validation covered lint, type checking, the production build, 18 unit tests, seven PostgreSQL integration tests, and the real enquiry browser journey with synthetic enquiries in isolated PostgreSQL. Chromium checked all 16 public routes at 1440, 768 and 390 px, with automated accessibility and overflow checks. Focused browser checks covered hover, keyboard, touch, back navigation, reduced-motion cleanup and development-only lab access. The engineering regression passed at both interactive widths, including the static fallback and model recovery.
+
+Captured before-and-after Chromium screenshots and a recording of the pointer light, blueprint and manufacturing chapter. Initial homepage transfer increased about 4.5 kB and CLS held steady at both measured widths. Firefox, WebKit and Lighthouse were unavailable locally. Hardware rendering and real-user Core Web Vitals remain unverified. [Measurements](MOTION.md)
+
+## V0.8 — Search visibility and customer acquisition
+
+Implemented in the workspace for owner review. The 16 public routes retain their enquiry and engineering experiences, with centralized production metadata, canonical URLs, indexing controls, structured data, responsive image delivery and branded share cards. The publication gate keeps all ten article outlines in draft. Optional GA4 captures approved attribution fields and records a confirmed enquiry once across retries in the same tab.
+
+- Run `npm run dev` to review locally on port 3000. The build defaults to noindex until the production settings are approved. [Search architecture](SEO-STRATEGY.md) · [Keyword map](KEYWORD-MAPPING.md)
+- Validation covers lint, types, the production build, 24 unit tests, seven isolated PostgreSQL tests, Chromium route and SEO checks across desktop, tablet and mobile, and real manufacturing and repair enquiry paths. [Audit and performance measurements](SEO-AUDIT.md)
+- To launch, confirm the canonical domain, registered business details and contact channels. Set up the external search profiles and, if collection is approved, a GA4 property and privacy configuration. The article author, technical approvals and genuine imagery remain follow-up content work. [Local SEO](LOCAL-SEO.md) · [Analytics and privacy](ANALYTICS.md) · [Launch checklist](LAUNCH-CHECKLIST.md)
+
+## V0.9 — Production readiness audit
+
+Local readiness fixes include browser security headers, a constrained production origin policy, bounded request reads and analytics forwarding, recoverable enquiry retries, safe PostgreSQL outages, a readiness endpoint and a branded route error boundary. The scoped Effect patch clears the observed npm advisories. Private database schema and approved visual direction are preserved. Responsive engineering layers reduced transfer on the tested mobile scroll path.
+
+- Clean install, lint, typecheck, the staged and indexed build, 26 unit tests, seven isolated PostgreSQL integration tests, completed manufacturing and repair browser flows, SEO checks, AX checks and responsive Chromium tests passed. A synthetic backup restored in a separate database. Managed provider operations and remote GitHub Actions execution await verification.
+- **NO-GO for production** until the verified public domain and details, hosted security and database configuration, backup/restore, notification handoff and monitoring gates have passed. Native Prisma downloads and Firefox/WebKit tooling were blocked by Cloud network policy.
+- Run `npm run dev` and open port 3000 for local review. [Production audit](PRODUCTION-AUDIT.md) · [QA results](QA-REPORT.md) · [Performance](PERFORMANCE-REPORT.md) · [Launch gates](PRODUCTION-LAUNCH-CHECKLIST.md)
+
+## V1.0 — Vercel preparation
+
+The local release candidate targets the `tms-technoserver-tool` Vercel project. It uses the standard Next.js preset on Node 24.x, build-time Prisma client generation and scope-specific settings. Indexing and intake are separate. The first informational release keeps them paused. Approved business photos and brand assets can be added through the content registry, with the text wordmark and visibly credited visuals ready for the initial release.
+
+- Locally verified clean install, lint, types, builds, 30 unit tests and seven disposable PostgreSQL integration tests. Chromium verified manufacturing and repair submissions against the isolated database, the 16 public routes at 1440, 768 and 390 px, motion, 3D failure recovery, enforced headers, indexed SEO and the paused soft-launch state. npm reported zero vulnerabilities. Cloud denied the native Prisma engine download. The checked-in SQL applied to the disposable database.
+- The candidate is ready for an informational soft launch after the owner approves the release revision and verifies the Vercel project and HTTPS. Hosted intake stays gated until the real restricted database, migration history, backups and private staff handoff have been verified. Official indexing awaits separate approval.
+- GitHub `main` was still at `30cd821` during preparation. Publish the approved release before linking `main` to Vercel. This milestone stops at preparation.
+- Run `npm run dev` on port 3000 for local review. Set `ENQUIRY_INTAKE_ENABLED=false` to preview the paused state. [Vercel runbook](VERCEL-DEPLOYMENT.md) · [Soft-launch checklist](SOFT-LAUNCH-CHECKLIST.md) · [Asset replacement](ASSET-REPLACEMENT-GUIDE.md)

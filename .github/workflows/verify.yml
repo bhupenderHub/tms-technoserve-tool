@@ -1,0 +1,97 @@
+name: Verify website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: tms_enquiries_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tms_enquiries_test"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres@127.0.0.1:5432/tms_enquiries_test?schema=tms_enquiries
+      DIRECT_URL: postgresql://postgres@127.0.0.1:5432/tms_enquiries_test?schema=tms_enquiries
+      TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:5432/tms_enquiries_test?schema=tms_enquiries
+      TEST_SITE_URL: http://127.0.0.1:3001
+      ENQUIRY_INTAKE_ENABLED: "true"
+      ENQUIRY_ALLOWED_ORIGINS: http://127.0.0.1:3001
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run db:migrate
+      - run: npm run db:status
+      - run: npm run build
+      - name: Install Chromium
+        run: |
+          npx --no-install playwright-core install --with-deps chromium
+          node --input-type=module -e 'import { chromium } from "playwright-core"; console.log("CHROMIUM_PATH=" + chromium.executablePath())' >> "$GITHUB_ENV"
+      - name: Verify staged application
+        run: |
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > /tmp/tms-ci.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 --silent "$TEST_SITE_URL/api/health"
+          npm run test:integration
+          npm run test:enquiry-browser
+          npm run test:browser
+          npm run test:production-browser
+      - name: Verify production metadata
+        env:
+          SITE_URL: https://tooling.example
+          SITE_INDEXABLE: "true"
+          TEST_CANONICAL_ORIGIN: https://tooling.example
+        run: |
+          npm run build
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > /tmp/tms-ci-seo.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 --silent "$TEST_SITE_URL/robots.txt"
+          npm run test:seo-browser
+      - name: Verify informational soft launch
+        env:
+          VERCEL: "1"
+          VERCEL_ENV: production
+          VERCEL_PROJECT_PRODUCTION_URL: tms-technoserver-tool.vercel.app
+          SITE_URL: https://tms-technoserver-tool.vercel.app
+          SITE_INDEXABLE: "false"
+          ENQUIRY_INTAKE_ENABLED: "false"
+          DATABASE_URL: ""
+        run: |
+          npm run build
+          node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3001 > /tmp/tms-ci-soft-launch.log 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 20 --retry-connrefused --retry-delay 1 --silent "$TEST_SITE_URL/robots.txt"
+          npm run test:soft-launch-browser

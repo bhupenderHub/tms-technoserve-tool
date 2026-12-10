@@ -51,12 +51,12 @@ export const pageCopy = {
     image: images.steel,
   },
   capabilities: {
-    title: "Toolroom Capabilities and Materials",
+    title: "Mould Toolroom Capabilities and Tool Steels",
     description: "Review TMS in-house milling, turning, grinding, drilling and fitting, partner-supported CNC and EDM, and typical tooling material considerations.",
     image: images.workshop,
   },
   contact: {
-    title: "Contact the Nangloi Toolroom",
+    title: "Contact Our Nangloi, Delhi Toolroom",
     description: "Find the TMS Technoserve Tool location in Rishal Garden, Nangloi, Delhi, and start a new mould or repair enquiry.",
   },
   quote: {

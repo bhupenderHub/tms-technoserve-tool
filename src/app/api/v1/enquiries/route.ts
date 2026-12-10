@@ -1,12 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { enquiryEndpoint, type EnquiryResponse } from "@/features/enquiries/contract";
 import { EnquiryError, safeEnquiryError } from "@/server/enquiries/errors";
+import { enquiryIntakeEnabled } from "@/server/enquiries/intake";
 import { limitEnquiryRequests } from "@/server/enquiries/rate-limit";
 import { checkEnquiryRequest, readEnquiryJson } from "@/server/enquiries/request";
 import { submitEnquiry } from "@/server/enquiries/submit";
 import { enquirySchema } from "@/server/enquiries/validation";
 
 export const runtime = "nodejs";
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   const requestId = randomUUID();
@@ -26,6 +28,7 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (!enquiryIntakeEnabled()) throw new EnquiryError("INTAKE_PAUSED");
     const key = checkEnquiryRequest(request);
     const parsed = enquirySchema.safeParse(await readEnquiryJson(request));
     if (!parsed.success) {

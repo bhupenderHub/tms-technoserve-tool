@@ -13,6 +13,43 @@ type MotionModule = typeof import("motion/mini");
 
 export function HomeMotion() {
   useEffect(() => {
+    const hero = document.querySelector<HTMLElement>(".home-hero");
+    const light = hero?.querySelector<HTMLElement>(".masterpiece-inspection-light");
+    if (!hero || !light) return;
+
+    const desktop = window.matchMedia("(min-width: 64rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    let frame = 0;
+    let point: PointerEvent | undefined;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      light.removeAttribute("data-active");
+      light.style.removeProperty("translate");
+    };
+    const move = (event: PointerEvent) => {
+      if (!desktop.matches || event.pointerType !== "mouse") return;
+      point = event;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!point) return;
+        const rect = hero.getBoundingClientRect();
+        light.style.translate = `${point.clientX - rect.left}px ${point.clientY - rect.top}px`;
+        light.setAttribute("data-active", "");
+      });
+    };
+    hero.addEventListener("pointermove", move, { passive: true });
+    hero.addEventListener("pointerleave", reset);
+    desktop.addEventListener("change", reset);
+    return () => {
+      hero.removeEventListener("pointermove", move);
+      hero.removeEventListener("pointerleave", reset);
+      desktop.removeEventListener("change", reset);
+      reset();
+    };
+  }, []);
+
+  useEffect(() => {
     const page = document.getElementById("top");
     if (!page || !("IntersectionObserver" in window) || !("animate" in Element.prototype)) return;
 

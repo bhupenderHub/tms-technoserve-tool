@@ -89,7 +89,7 @@ export function DetailedQuotationForm({ initialService, application, industry }:
   }
 
   return (
-    <form className="quote-form" method="post" noValidate aria-describedby={`${id}-note`}
+    <form className="quote-form" data-industry={industry} method="post" noValidate aria-describedby={`${id}-note`}
       onSubmit={handleSubmit(submit, clear)} onInput={clear}>
       <EnquiryPrivacy id={`${id}-note`} />
       <noscript><p>Enable JavaScript to send an enquiry.</p></noscript>
@@ -136,7 +136,7 @@ export function DetailedQuotationForm({ initialService, application, industry }:
           </>}
         </div>
         <div className="quote-form-actions">
-          <button type="submit" className="quote-submit" disabled={submission.status === "confirmed"}>
+          <button type="submit" className="quote-submit" disabled={submission.status === "confirmed"} aria-busy={submission.status === "sending"}>
             {submission.status === "sending" ? "Sending enquiry…" : submission.status === "error" ? "Retry enquiry" : "Send enquiry"} <span aria-hidden="true">→</span>
           </button>
         </div>

@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { isQuotePhone } from "./quote-phone.ts";
 
+// Client validation must work under the production policy without dynamic JavaScript compilation.
+z.config({ jitless: true });
+
 export const quotationSchema = z.object({
   name: z.string().trim().min(2, "Enter your name.").max(100),
   phone: z.string().trim().max(24).refine(isQuotePhone, "Enter a phone number with 7 to 15 digits. You can include a country code."),
