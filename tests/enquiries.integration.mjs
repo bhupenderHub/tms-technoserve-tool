@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, test } from "node:test";
 import { digest } from "../src/server/enquiries/policy.ts";
+import { enquirySchemaReady } from "../src/server/database/readiness.ts";
 import { processEnquiryOutbox } from "../src/server/notifications/outbox.ts";
 import { developmentNotificationProvider } from "../src/server/notifications/provider.ts";
 import { fixture, isolatedEnquiryDatabase, postEnquiry } from "./enquiry-fixtures.mjs";
@@ -25,6 +26,18 @@ async function readEnquiry(reference) {
     include: { customer: true, manufacturing: true, repair: true, history: true, idempotency: true, notifications: true },
   });
 }
+
+test("readiness detects a dropped customers table and its cascading foreign-key removal", async () => {
+  assert.equal(await enquirySchemaReady(db), true);
+  const rollback = new Error("Roll back isolated schema fault");
+  await assert.rejects(db.$transaction(async transaction => {
+    await transaction.$executeRaw`DROP TABLE "tms_enquiries"."customers" CASCADE`;
+    assert.equal(await enquirySchemaReady(transaction), false);
+    assert.ok(Number.isInteger(await transaction.enquiry.count()));
+    throw rollback;
+  }), error => error === rollback);
+  assert.equal(await enquirySchemaReady(db), true);
+});
 
 test("manufacturing persists a private customer, details, history, idempotency and notification", async () => {
   const input = fixture();

@@ -127,3 +127,9 @@ The local release candidate targets the `tms-technoserver-tool` Vercel project. 
 - The candidate is ready for an informational soft launch after the owner approves the release revision and verifies the Vercel project and HTTPS. Hosted intake stays gated until the real restricted database, migration history, backups and private staff handoff have been verified. Official indexing awaits separate approval.
 - GitHub `main` was still at `30cd821` during preparation. Publish the approved release before linking `main` to Vercel. This milestone stops at preparation.
 - Run `npm run dev` on port 3000 for local review. Set `ENQUIRY_INTAKE_ENABLED=false` to preview the paused state. [Vercel runbook](VERCEL-DEPLOYMENT.md) · [Soft-launch checklist](SOFT-LAUNCH-CHECKLIST.md) · [Asset replacement](ASSET-REPLACEMENT-GUIDE.md)
+
+### Enquiry database recovery follow-up
+
+The informational release went live from the reviewed GitHub tree. HTTPS, the homepage, services, quotation, canonical links, noindex and paused intake passed hosted checks. Vercel published the tracked source directly. Automatic deploys await the Vercel account's GitHub login connection. [Live site](https://tms-technoserver-tool.vercel.app)
+
+The readiness endpoint now verifies the customer relation and its validated foreign key. Lint, types, the production build, 30 unit tests and eight disposable PostgreSQL integration tests passed. The new test simulates a dropped customer table and rolls the change back. The recovery runbook covers read-only diagnosis, preserving surviving enquiries, restoring original customer IDs, and restricting everyday access. Recovery of the affected Supabase database awaits confirmation of its schema and a usable customer restore source. [Backup and recovery](BACKUP-RECOVERY.md)
