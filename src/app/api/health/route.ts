@@ -1,4 +1,5 @@
 import { enquiryDatabase } from "@/server/database/client";
+import { enquirySchemaReady } from "@/server/database/readiness";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -12,8 +13,7 @@ async function databaseReady() {
   inFlight ??= (async () => {
     let ready = false;
     try {
-      await enquiryDatabase().$queryRaw`SELECT 1 FROM "tms_enquiries"."enquiries" LIMIT 1`;
-      ready = true;
+      ready = await enquirySchemaReady(enquiryDatabase());
     } catch {
       // Expose only readiness. Keep database and configuration details private.
     }
