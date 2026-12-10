@@ -2,7 +2,7 @@
 
 ## Request lifecycle
 
-The detailed quotation page and compact homepage form POST JSON to the same-origin Next.js Node.js route. The browser keeps one UUID v4 for the current payload and reuses it when retrying an uncertain result. A changed payload gets a new key. The form shows the reference only after the server confirms a committed enquiry or a replay of one. Editing an enquiry after a failed attempt can create a new job if the original request reached PostgreSQL, so retry unchanged first to recover the earlier reference.
+The detailed quotation page and compact homepage form POST JSON to the same-origin Next.js Node.js route. The browser keeps one UUID v4 for the current payload and reuses it when retrying an uncertain result. If the same details are re-entered after a reload in that tab, a local UUID and salted digest can recover the pending submission. Confirmation clears the marker. A changed payload gets a new key. The form shows the reference only after the server confirms a committed enquiry or a replay of one. Editing an enquiry after a failed attempt can create a new job if the original request reached PostgreSQL, so retry unchanged first to recover the earlier reference.
 
 `src/features/enquiries/` contains the client contract, submission state and feedback. `src/app/api/v1/enquiries/route.ts` handles HTTP responses and safe logs. `src/server/enquiries/` verifies the origin, reads a bounded body, validates and normalizes fields, limits requests and coordinates persistence. `src/server/database/` owns database configuration. Notification delivery lives in `src/server/notifications/` and runs separately.
 
@@ -28,9 +28,9 @@ All business tables live in the private `tms_enquiries` schema. The migration re
 
 ## Runtime and migration setup
 
-1. Install dependencies with `npm ci` on Node 22.12+ or Node 24. Copy `.env.example` to your ignored `.env` for local use. Keep database and mail credentials in server-only environment settings.
+1. Install dependencies with `npm ci` on Node 24.x. Copy `.env.example` to your ignored `.env` for local use. Keep database and mail credentials in server-only environment settings.
 2. Create an isolated local or managed development database. Set `DATABASE_URL` for application traffic and `DIRECT_URL` for migrations. Both URLs must contain `schema=tms_enquiries`. Percent-encode special characters in passwords.
-3. For Supabase, use **Connect → ORM → Prisma**. Use the transaction pooler for `DATABASE_URL` and direct or session-mode PostgreSQL for `DIRECT_URL`. Session mode is useful on IPv4-only hosts. Configure TLS certificate verification for managed connections. The PG adapter uses unnamed statements and a pool of up to four connections per application process. The browser needs no Supabase API key.
+3. For Supabase, use **Connect → ORM → Prisma**. Use the transaction pooler for `DATABASE_URL` and direct or session-mode PostgreSQL for `DIRECT_URL`. Session mode is useful on IPv4-only hosts. Configure TLS certificate verification for managed connections. The PG adapter uses unnamed statements and a pool of up to four connections per application process, a five-second connection wait and an eight-second client query deadline. The browser needs no Supabase API key.
 4. Review `prisma/migrations/`. Apply approved migrations explicitly with `npm run db:migrate` and verify with `npm run db:status`. Both use `DIRECT_URL`. Run migrations only against the intended environment after reviewing the backup/restore path. Application startup and builds do not apply migrations. Commit a new migration for schema changes and exercise it on a development database first.
 5. Set `ENQUIRY_ALLOWED_ORIGINS` to the exact public and authorized preview origins for that instance, with comma-separated origins if needed. Start with `npm run dev` for local development. Without an explicit allowlist, GitHub Codespaces can also use its own forwarded HTTPS origin, derived from the environment's Codespace name and port-forwarding domain. The preview defaults to port 3000. Set `PORT` to a different forwarded port if needed. If the Codespaces tunnel omits the browser's Origin header, the API checks the referrer against the same allowlist. For same-origin browser requests, the API maps the observed Codespaces localhost rewrite back to that workspace’s HTTPS preview before checking the allowlist. Origin rejections include a reason in the server log. If PostgreSQL is unavailable or unconfigured, submissions return a 503 and the form retains the entries.
 
@@ -48,7 +48,7 @@ docker exec -i YOUR_TEST_CONTAINER psql -v ON_ERROR_STOP=1 -U postgres -d tms_en
 
 - The API accepts JSON up to 12 KiB and requires a first-party `Origin` and a UUID v4 idempotency key. It rejects cross-site browser requests, unsupported encodings, unknown fields, invalid enums, and filled honeypots. Reads are streaming, so a missing `Content-Length` cannot bypass the limit.
 - Application traffic shares a PostgreSQL rate limit of 120 validated requests per minute across processes. An optional trusted ingress header and `ENQUIRY_RATE_SECRET` of at least 32 characters add a ten-per-minute client limit. The ingress must overwrite this header with a single client IP. The backend hashes the value with HMAC and holds no raw IP in the database. Keep upstream request controls on the production ingress.
-- Request logs carry a generated request ID, route, HTTP status, duration and category. The API returns safe error messages and field names without database details. It serves no customer listing or lookup. Success responses contain only a reference and confirmation. Input stays in the current form and is never placed in analytics or browser storage.
+- Request logs carry a generated request ID, route, HTTP status, duration and category. The API returns safe error messages and field names without database details. It serves no customer listing or lookup. Success responses contain only a reference and confirmation. Raw input stays in the current form. Analytics and tab storage receive no raw form fields.
 - The form notice explains that TMS uses contact and tooling details for assessment and follow-up. Access by staff should be limited to those handling enquiries. Proposed retention for owner review is 90 days for rejected or abandoned enquiries and 12 months after closure for quotes that did not become orders. Contractual, legal and backup retention needs separate approval. An approved deletion procedure should remove the enquiry and its dependent rows, then remove the customer record after checking for other enquiries. Attachment handling is deferred.
 
 ## Notifications
@@ -59,7 +59,7 @@ Leave the notification mode empty to keep pending mail in the outbox. `ENQUIRY_N
 
 ## Testing
 
-Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For database checks, create a disposable loopback PostgreSQL database named `tms_enquiries_test` and migrate it. Start the production build at `http://127.0.0.1:3001` with this test database as `DATABASE_URL`. Set the same URL as `TEST_DATABASE_URL` for the following test commands.
+Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For database checks, create a disposable loopback PostgreSQL database named `tms_enquiries_test` and migrate it. Build and start the production test app at `http://127.0.0.1:3001` with this test database as `DATABASE_URL` and `ENQUIRY_INTAKE_ENABLED=true` set at build and start. Set the same URL as `TEST_DATABASE_URL` for the following test commands.
 
 - `npm run test:integration` checks real persistence, rollback after an injected outbox error, replay and conflicts, request gates, concurrent rate limiting and worker retries with a simulated adapter.
 - `npm run test:enquiry-browser` checks real manufacturing and repair submissions, validation feedback, disabled send state, duplicate clicks, replay after a lost response and confirmation against the saved rows. It uses synthetic contact details.
@@ -68,3 +68,5 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. For dat
 Use `CHROMIUM_PATH` when Chromium is installed elsewhere and `SCREENSHOT_DIR` to retain browser captures. Integration tests inject a database fault and adjust a rate bucket, so they are guarded to a loopback database with the exact test name. Keep a real notification provider disabled for tests.
 
 [Enquiry API contract and examples](ENQUIRY-API.md)
+
+Vercel serves the request endpoint while the outbox runs on a separate private scheduler. Hosted intake stays paused until enabled. See [Vercel deployment](VERCEL-DEPLOYMENT.md) for verified TLS, a private staff handoff and the migration operator workflow.

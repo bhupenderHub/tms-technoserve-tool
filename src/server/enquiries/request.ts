@@ -1,3 +1,4 @@
+import { getSearchSettings, isPreviewRuntime } from "../../lib/search-settings.ts";
 import { EnquiryError } from "./errors.ts";
 
 export const maxEnquiryBytes = 12 * 1024;
@@ -15,16 +16,26 @@ function vercelOrigins() {
   return [VERCEL_URL, alias].filter(Boolean).map(host => `https://${host}`);
 }
 
+const loopbackHosts = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
+
+function localOrigins(url: URL, host: string | null) {
+  if (!loopbackHosts.has(url.hostname)) return [];
+  const forwarded = host && URL.canParse(`${url.protocol}//${host}`) ? new URL(`${url.protocol}//${host}`) : undefined;
+  return forwarded && loopbackHosts.has(forwarded.hostname) ? [url.origin, forwarded.origin] : [url.origin];
+}
+
 export function checkEnquiryRequest(request: Request) {
   const browserOrigin = request.headers.get("origin");
   const configured = process.env.ENQUIRY_ALLOWED_ORIGINS?.split(",").map(value => value.trim()).filter(Boolean);
   const url = new URL(request.url);
   const host = request.headers.get("host");
-  const localOrigins = host ? [url.origin, `${url.protocol}//${host}`] : [url.origin];
   const port = process.env.PORT || "3000";
   const previewOrigin = codespacesOrigin(port);
-  if (previewOrigin) localOrigins.push(previewOrigin);
-  const firstParty = configured?.length ? configured : [...localOrigins, ...vercelOrigins()];
+  const canonical = getSearchSettings().origin;
+  const platform = vercelOrigins();
+  const inferred = canonical && !isPreviewRuntime() ? [canonical, ...platform]
+    : [...localOrigins(url, host), ...platform, ...(previewOrigin ? [previewOrigin] : [])];
+  const firstParty = configured?.length ? configured : inferred;
   const fetchSite = request.headers.get("sec-fetch-site");
   const referrer = request.headers.get("referer");
   // The Codespaces tunnel can rewrite a same-origin HTTPS browser POST to its local HTTP destination.
@@ -52,7 +63,7 @@ export function checkEnquiryRequest(request: Request) {
   return key.toLowerCase();
 }
 
-export async function readEnquiryJson(request: Request): Promise<unknown> {
+export async function readEnquiryJson(request: Request, timeoutMs = 5_000): Promise<unknown> {
   const length = request.headers.get("content-length");
   if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxEnquiryBytes)) {
     throw new EnquiryError("PAYLOAD_TOO_LARGE");
@@ -60,11 +71,17 @@ export async function readEnquiryJson(request: Request): Promise<unknown> {
   if (!request.body) throw new EnquiryError("INVALID_REQUEST");
   const reader = request.body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    void reader.cancel().catch(() => {});
+  }, timeoutMs);
   let bytes = 0;
   let text = "";
   try {
     while (true) {
       const { done, value } = await reader.read();
+      if (timedOut) throw new EnquiryError("BODY_TIMEOUT");
       if (done) break;
       bytes += value.byteLength;
       if (bytes > maxEnquiryBytes) {
@@ -78,6 +95,7 @@ export async function readEnquiryJson(request: Request): Promise<unknown> {
     if (error instanceof EnquiryError) throw error;
     throw new EnquiryError("INVALID_REQUEST");
   } finally {
+    clearTimeout(timer);
     reader.releaseLock();
   }
 }

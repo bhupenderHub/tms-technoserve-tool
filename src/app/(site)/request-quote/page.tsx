@@ -2,6 +2,8 @@ import { Action, PageHero, SectionHeading, SpecList } from "@/components/site/ed
 import { DetailedQuotationForm } from "@/components/site/detailed-quotation-form";
 import { getQuoteContext } from "@/content/routes";
 import { pageCopy } from "@/content/site-copy";
+import { EnquiryIntakePaused } from "@/features/enquiries/intake-paused";
+import { enquiryIntakeEnabled } from "@/server/enquiries/intake";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata("/request-quote", pageCopy.quote, false);
@@ -24,7 +26,9 @@ export default async function RequestQuotePage({ searchParams }: { searchParams:
             ]} />
             <Action href="/services" secondary>Compare services</Action>
           </div>
-          <DetailedQuotationForm key={`${service}:${industry?.slug ?? ""}`} initialService={service} application={industry?.label} industry={industry?.slug} />
+          {enquiryIntakeEnabled()
+            ? <DetailedQuotationForm key={`${service}:${industry?.slug ?? ""}`} initialService={service} application={industry?.label} industry={industry?.slug} />
+            : <EnquiryIntakePaused />}
         </div>
       </section>
     </>

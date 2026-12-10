@@ -44,3 +44,12 @@ All five files are 1200 × 800 WebP. OpenAI ImageGen produced the illustrative o
 ## V0.7D manufacturing chapter
 
 The chapter reuses six views from the existing conceptual assets. The stages use `steel-stock.webp`, `toolroom.webp`, `blueprint-metal.webp`, `tool-inspection.webp`, and the two crops of `steel.webp`. The crops connect the finished mould to its illustrative housing. Credits identify the sequence as conceptual. The figure describes how the tooling shapes a component.
+
+## V0.8 search and sharing assets
+
+- `public/brand/tms-mark.svg` reuses the original copper TMS mark. `tms-apple-touch.png` is a raster export of the same vector.
+- `public/brand/*-share.jpg` are 1200 × 630 branded cards made with previously approved conceptual mould, tool inspection and appliance assets. Each card visibly identifies the engineering illustration as conceptual. The source layout is `scripts/build-social-cards.py`.
+
+## V1.0 approved company asset slots
+
+The public typography, credited engineering images and existing wordmark serve as the soft-launch assets. Approved local image slots accommodate the official logo, founder portrait, workshop and machinery views and manufacturing stages. Customer project assets continue through the separate approval gate. [Replacement guide](ASSET-REPLACEMENT-GUIDE.md)

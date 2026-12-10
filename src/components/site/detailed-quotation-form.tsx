@@ -89,7 +89,7 @@ export function DetailedQuotationForm({ initialService, application, industry }:
   }
 
   return (
-    <form className="quote-form" method="post" noValidate aria-describedby={`${id}-note`}
+    <form className="quote-form" data-industry={industry} method="post" noValidate aria-describedby={`${id}-note`}
       onSubmit={handleSubmit(submit, clear)} onInput={clear}>
       <EnquiryPrivacy id={`${id}-note`} />
       <noscript><p>Enable JavaScript to send an enquiry.</p></noscript>

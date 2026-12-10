@@ -11,7 +11,7 @@ export function Masterpiece() {
           fill
           sizes="(max-width: 752px) 100vw, 90vw"
           preload
-          unoptimized
+          fetchPriority="high"
         />
         <p className="masterpiece-callout cavity-callout" aria-hidden="true">Polished cavity</p>
         <p className="masterpiece-callout guide-callout" aria-hidden="true">Guide pillar</p>
@@ -31,8 +31,8 @@ export function SteelToProduct({ eager = false }: { eager?: boolean }) {
           alt="A conceptual steel mould beside an ivory plastic mixer grinder housing showing corresponding circular profiles"
           width={1536}
           height={1024}
+          sizes="(max-width: 690px) 90vw, (max-width: 1200px) 48vw, 620px"
           preload={eager}
-          unoptimized
         />
         <p className="steel-callout steel-cavity" aria-hidden="true">Cavity profile</p>
         <p className="steel-callout steel-rib" aria-hidden="true">Moulded ribs</p>

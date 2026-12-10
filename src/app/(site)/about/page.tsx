@@ -1,15 +1,18 @@
-import { Action, ClosingCta, PageHero, SectionHeading, SpecList } from "@/components/site/editorial";
-import { site } from "@/content/site";
+import { Action, ClosingCta, EditorialMedia, PageHero, SectionHeading, SpecList } from "@/components/site/editorial";
+import { approvedPhoto, businessAssets } from "@/content/business-assets";
+import { founderBiography, site } from "@/content/site";
 import { images, pageCopy } from "@/content/site-copy";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata = pageMetadata("/about", pageCopy.about);
 
 export default function AboutPage() {
+  const workshop = approvedPhoto(businessAssets.workshop?.find(photo => photo.publication === "approved"));
+  const founderPortrait = approvedPhoto(businessAssets.founder);
   return (
     <>
       <PageHero title="Practical toolmaking, from Nangloi." lead="A founder-led toolroom for custom plastic injection moulds and die repair, with a particular focus on mixer grinders and juicers."
-        label="About TMS Technoserve Tool" trail={[{ label:"About" }]} image={images.workshop}>
+        label="About TMS Technoserve Tool" trail={[{ label:"About" }]} image={workshop ?? images.workshop}>
         <Action href="/contact">Contact the toolroom</Action>
       </PageHero>
       <section className="site-section site-paper">
@@ -21,8 +24,10 @@ export default function AboutPage() {
           <div className="site-editorial-grid site-about-story">
             <SectionHeading label="Company and founder">A toolroom built around the work.</SectionHeading>
             <div className="site-copy-stack">
-              <p>TMS operates from Rishal Garden, Nangloi, Delhi. The company’s operating history began after the founder had already gained years of practical experience with tooling. Its two core services are new mould manufacturing and repair of existing moulds and dies.</p>
-              <p>The founder reports past experience with mould projects weighing roughly 250–500 kg. Handling for a current job is assessed individually.</p>
+              {founderBiography.about.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              {founderPortrait && <div className="site-founder-portrait">
+                <EditorialMedia image={founderPortrait} sizes="(max-width: 400px) 90vw, 360px" />
+              </div>}
             </div>
           </div>
         </div>

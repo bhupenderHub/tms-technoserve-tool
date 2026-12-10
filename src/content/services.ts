@@ -11,7 +11,7 @@ type ServicePage = PageCopy & {
 
 export const servicePages: Record<ServiceKind, ServicePage> = {
   new: {
-    title: "Plastic Injection Mould Manufacturing",
+    title: "Plastic Injection Mould Manufacturing in Delhi",
     description: "Custom injection mould development in Nangloi, Delhi, for appliance housings and other plastic components. Review tooling scope, materials and quotation inputs.",
     heading: "A mould built around the part.",
     introduction: "TMS develops the tool that forms the plastic component. The work starts with the part geometry, resin, finish and practical manufacturing requirements.",
@@ -34,7 +34,7 @@ export const servicePages: Record<ServiceKind, ServicePage> = {
     ],
   },
   repair: {
-    title: "Plastic Mould and Die Repair",
+    title: "Plastic Mould and Die Repair in Delhi",
     description: "Request an assessment for cavity damage, guide wear, ejection issues or mating-surface problems in existing plastic injection moulds.",
     heading: "Start with the tool’s condition.",
     introduction: "A useful repair starts with the reported problem and an inspection of the existing mould. TMS assesses the affected features before proposing work.",

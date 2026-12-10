@@ -55,3 +55,19 @@
 .quote-feedback p:not(:empty) { margin-top: .65rem; }
 .quote-feedback strong { color: #f1d4bd; font-family: var(--font-mono); }
 .quote-feedback .quote-error { color: #ffb2a2; }
+
+.quote-intake-paused {
+  align-self: start;
+  padding: 1.25rem clamp(.9rem, 2.2vw, 1.75rem);
+  border-top: 2px solid var(--color-copper-light);
+  background: #101b24;
+  color: #e8edf0;
+}
+
+.quote-intake-paused a {
+  display: inline-block;
+  margin-top: .65rem;
+  color: var(--color-copper-light);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}

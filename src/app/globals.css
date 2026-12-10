@@ -67,6 +67,8 @@ a:focus-visible {
   line-height: 1;
 }
 
+.wordmark-logo { width: auto; max-width: 9rem; height: 2.35rem; object-fit: contain; }
+
 .wordmark-symbol {
   padding: .55rem .6rem;
   border: 1px solid var(--color-copper-light);
@@ -162,4 +164,34 @@ a:focus-visible {
 @media (max-width: 47.99rem) {
   .hero { grid-template-columns: minmax(0, 1fr); }
   .footer-inner { align-items: flex-start; flex-direction: column; gap: .5rem; }
+}
+
+.route-error {
+  padding-block: clamp(3rem, 10vw, 8rem);
+  color: var(--color-workshop);
+}
+
+.route-error h1 {
+  margin-block-end: 1rem;
+  font: 700 clamp(2.5rem, 8vw, 5rem)/1 var(--font-display);
+}
+
+.route-error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}
+
+.route-error-actions button {
+  min-height: 44px;
+  padding-inline: 1rem;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+
+.route-error-actions a {
+  color: var(--color-copper-light);
+  text-decoration: underline;
 }

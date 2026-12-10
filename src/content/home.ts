@@ -1,11 +1,9 @@
 import { site } from "./site";
 
-export const toolroomLocation = site.neighbourhood;
-
 export const credibility = [
-  { value: "30+ years", label: "Founder’s tool and die experience" },
-  { value: "About 8 years", label: "Company operating history" },
-  { value: "Nangloi, Delhi", label: "Toolroom location" },
+  { value: site.founderExperience, label: "Founder’s tool and die experience" },
+  { value: site.operationsHistory, label: "Company operating history" },
+  { value: site.location, label: "Toolroom location" },
 ] as const;
 
 export const services = [

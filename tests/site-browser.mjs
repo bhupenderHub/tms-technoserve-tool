@@ -49,7 +49,7 @@ function watch(page) {
 async function audit(page, label) {
   await page.addScriptTag({ path: axe });
   const violations = await page.evaluate(async () => {
-    const result = await window.axe.run({ runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] });
+    const result = await window.axe.run({ runOnly: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] });
     return result.violations.map(v => ({ rule: v.id, nodes: v.nodes.map(n => n.target) }));
   });
   assert.deepEqual(violations, [], label);
@@ -310,7 +310,9 @@ async function checkUnavailable(browser) {
     assert.equal(sitemap.status(), 200);
     assert.ok(!(await sitemap.text()).includes("<loc>"));
     const robots = await page.request.get(`${origin}/robots.txt`);
-    assert.match(await robots.text(), /Disallow: \//);
+    assert.match(await robots.text(), /Allow: \//);
+    assert.doesNotMatch(await robots.text(), /Sitemap:/);
+    assert.match((await page.request.get(origin)).headers()["x-robots-tag"], /noindex/);
     await page.goto(`${origin}/preview/engineering-lab`);
     assert.match(await page.locator('meta[name="robots"]').getAttribute("content"), /noindex/);
     console.log("Unavailable routes return 404, and staging sitemap, robots and lab indexing checks passed");

@@ -7,7 +7,7 @@ import { ManufacturingStory } from "@/components/home/manufacturing-story";
 import { ToolingPhoto } from "@/components/home/tooling-photo";
 import { applianceApplications, credibility, services } from "@/content/home";
 import { servicePhotos } from "@/content/home-visuals";
-import { industryRoutes, quoteHref } from "@/content/routes";
+import { industryRoutes, quoteHref, serviceRoutes } from "@/content/routes";
 import { EngineeringEntry } from "@/features/engineering-experience/engineering-entry";
 
 export function HomeHero() {
@@ -64,6 +64,9 @@ export function ServicesSection() {
                   <figcaption className="home-visual-credit">{photo.caption}</figcaption>
                 </figure>
                 <p>{detail}</p>
+                <Link className="home-text-link" href={serviceRoutes[id === "repair" ? "repair" : "new"].href} prefetch={false}>
+                  {id === "repair" ? "Explore the repair process" : "Explore new mould manufacturing"}
+                </Link>
                 <Link className="home-text-link" href={quoteHref(id === "repair" ? "repair" : "new")} prefetch={false}>{action} <span aria-hidden="true">→</span></Link>
               </article>
             );

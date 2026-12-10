@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
+import { serviceRoutes } from "../src/content/routes.ts";
 import { enquiryEndpoint } from "../src/features/enquiries/contract.ts";
 import { isolatedEnquiryDatabase, siteOrigin } from "./enquiry-fixtures.mjs";
 
@@ -37,7 +38,10 @@ async function completeContact(form) {
 
 try {
   const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await desktop.goto(`${siteOrigin}/industries/mixer-grinder-juicer`);
+  await desktop.goto(siteOrigin);
+  await desktop.locator(`main a[href="${serviceRoutes.new.href}"]`).click();
+  await desktop.getByRole("link", { name: "Explore appliance tooling" }).click();
+  await desktop.waitForURL("**/industries/mixer-grinder-juicer");
   await desktop.locator('main a[href*="service=new&industry="]').first().click();
   const form = desktop.locator(".quote-form");
   const button = form.getByRole("button", { name: "Send enquiry" });
@@ -74,8 +78,19 @@ try {
   await form.getByRole("alert").getByText(/could not confirm/).waitFor();
   assert.equal(keys.length, 1);
   assert.equal(await form.getByLabel("Name", { exact: true }).inputValue(), name);
-  await form.getByRole("button", { name: "Retry enquiry" }).click();
+  const pending = await desktop.evaluate(() => sessionStorage.getItem("tms.enquiry.pending./request-quote"));
+  assert.deepEqual(Object.keys(JSON.parse(pending)).sort(), ["digest", "key"]);
+  assert.ok(!pending.includes(name));
+
+  await desktop.reload();
+  await form.getByLabel("Name", { exact: true }).fill(name);
+  await form.getByLabel("Phone", { exact: true }).fill("+1 202-555-0101");
+  await form.getByLabel("Component", { exact: true }).fill("Test mixer housing");
+  await form.getByLabel("Tooling requirements").fill("Review housing fit and release.");
+  await form.getByLabel(/Preferred material/).fill("P20");
+  await form.getByRole("button", { name: "Send enquiry" }).click();
   const saved = await confirm(form);
+  assert.equal(await desktop.evaluate(() => sessionStorage.getItem("tms.enquiry.pending./request-quote")), null);
   assert.equal(saved.industry, "mixer-grinder-juicer");
   assert.equal(saved.manufacturing.preferredMaterial, "P20");
   assert.equal(saved.customer.fullName, name);
@@ -84,10 +99,12 @@ try {
   assert.equal(keys[0], keys[1]);
   await capture(desktop, "manufacturing-confirmation-desktop");
   await desktop.close();
-  console.log("Manufacturing reserved a real reference, blocked duplicate clicks, and replayed after a lost response");
+  console.log("Manufacturing blocked duplicate clicks and recovered the real reference after a lost response and reload");
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  await mobile.goto(`${siteOrigin}/request-quote?service=repair&industry=toys`);
+  await mobile.goto(siteOrigin);
+  await mobile.locator(`main a[href="${serviceRoutes.repair.href}"]`).click();
+  await mobile.locator(".site-hero").getByRole("link", { name: "Request a repair assessment" }).click();
   const repair = mobile.locator(".quote-form");
   assert.equal(await repair.getByLabel("Service", { exact: true }).inputValue(), "repair");
   await completeContact(repair);
@@ -107,7 +124,7 @@ try {
   await repair.getByLabel("Phone", { exact: true }).fill("+1 202-555-0101");
   await repair.getByRole("button", { name: /Send enquiry|Retry enquiry/ }).click();
   const repaired = await confirm(repair);
-  assert.equal(repaired.industry, "toys");
+  assert.equal(repaired.industry, null);
   assert.equal(repaired.repair.approximateMouldWeight, "28 kg");
   assert.equal(repaired.urgency, "NEEDED_SOON");
   assert.equal(repairKeys.length, 2);

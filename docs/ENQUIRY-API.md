@@ -81,12 +81,13 @@ Both services require customer name, phone and component. Manufacturing requires
 | 200 | Existing reference returned for an unchanged retry within 24 hours |
 | 400 | Invalid JSON or missing/malformed idempotency key |
 | 403 | Origin check failed |
+| 408 | The body did not finish within five seconds |
 | 409 | Key reused with changed details or expired |
 | 413 | Body exceeds 12 KiB |
 | 415 | Unsupported media type or encoding |
 | 422 | Invalid fields or filled honeypot |
 | 429 | Shared or client rate limit reached. Honor `Retry-After` |
 | 500 | Unexpected failure. Retry unchanged if a result is uncertain |
-| 503 | Database or submission service temporarily unavailable |
+| 503 | Online intake is paused, or the database or submission service is temporarily unavailable |
 
 Responses include `X-Request-Id` and `Cache-Control: no-store`. Contact and tooling data remain server-side.

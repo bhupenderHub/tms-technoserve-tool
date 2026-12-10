@@ -29,7 +29,7 @@ export function BlueprintSequence() {
           alt=""
           width={900}
           height={600}
-          unoptimized
+          sizes="(max-width: 768px) 92vw, (max-width: 1440px) 58vw, 840px"
         />
         <svg className="blueprint-notes" viewBox="0 0 900 600" aria-hidden="true">
           <path d="M450 165 503 96h134M163 445l-30 41H35" pathLength="1" />

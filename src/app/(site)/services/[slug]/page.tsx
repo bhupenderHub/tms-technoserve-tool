@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { serviceRoutes, type ServiceKind } from "@/content/routes";
 import { servicePages } from "@/content/services";
 import { ServiceContent } from "@/components/site/service-content";
+import { JsonLd } from "@/features/seo/json-ld";
+import { serviceGraph } from "@/features/seo/structured-data";
+import { getSearchSettings } from "@/lib/search-settings";
 import { pageMetadata } from "@/lib/metadata";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -21,5 +24,11 @@ export async function generateMetadata({ params }: Props) {
 }
 
 export default async function ServicePage({ params }: Props) {
-  return <ServiceContent kind={findService((await params).slug)} />;
+  const kind = findService((await params).slug);
+  const { origin, indexable } = getSearchSettings();
+  const { href, label } = serviceRoutes[kind];
+  return <>
+    {origin && indexable && <JsonLd data={serviceGraph(origin, href, label, servicePages[kind].introduction)} />}
+    <ServiceContent kind={kind} />
+  </>;
 }

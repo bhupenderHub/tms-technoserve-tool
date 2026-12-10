@@ -30,12 +30,12 @@ test("quote context uses only known service and application values", () => {
 });
 
 test("draft or unapproved content stays outside publication", () => {
-  assert.equal(articles.length, 5);
+  assert.equal(articles.length, 10);
   assert.deepEqual(publishedArticles(), []);
   assert.deepEqual(publishedProjects(), []);
-  const reviewed = { ...articles[0], status: "published", technicalReview: "approved", body: "Reviewed copy" };
+  const reviewed = { ...articles[0], status: "published", technicalReview: "approved", body: "Reviewed copy", author: "Test Author", published: "2026-01-01", modified: "2026-01-01" };
   assert.deepEqual(publishedArticles([reviewed]), [reviewed]);
-  assert.deepEqual(publishedArticles([{ ...reviewed, body: " " }, { ...reviewed, technicalReview: "pending" }]), []);
+  assert.deepEqual(publishedArticles([{ ...reviewed, body: " " }, { ...reviewed, technicalReview: "pending" }, { ...reviewed, author: "" }, { ...reviewed, modified: "2026-02-31" }]), []);
 
   const photo = { path: "/approved.webp", alt: "Evidence", permission: "approved" };
   const project = { status: "published", customerAuthorization: "approved", summary: "Summary", outcome: "Outcome", photos: [photo] };

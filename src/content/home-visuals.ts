@@ -47,6 +47,7 @@ export const servicePhotos = {
 
 export const manufacturingVisuals = [
   {
+    id: "steel-stock",
     title: "Tool steel stock",
     detail: "The steel blank is selected to suit the proposed tool and its use.",
     image: {
@@ -55,11 +56,13 @@ export const manufacturingVisuals = [
     },
   },
   {
+    id: "machining",
     title: "Machining",
     detail: "Milling establishes the working faces and removes material where the part geometry requires it.",
     image: mill,
   },
   {
+    id: "tool-development",
     title: "Tool development",
     detail: "The planned core, cavity and plates are machined and fitted around the part geometry.",
     image: {
@@ -68,16 +71,19 @@ export const manufacturingVisuals = [
     },
   },
   {
+    id: "fitting",
     title: "Fitting and assembly",
     detail: "The toolmaker checks mating surfaces and moving parts as the mould is assembled.",
     image: inspection,
   },
   {
+    id: "finished-mould",
     title: "Finished mould",
     detail: "The cavity and core define the shape that the tool will impart to the plastic.",
     image: applianceTool,
   },
   {
+    id: "moulded-component",
     title: "Moulded component",
     detail: "The illustrative housing shows the ribs and bosses formed by the tooling.",
     image: {
@@ -86,7 +92,9 @@ export const manufacturingVisuals = [
       framing: "part",
     },
   },
-] as const satisfies readonly { title: string; detail: string; image: ToolingPhoto }[];
+] as const satisfies readonly { id: string; title: string; detail: string; image: ToolingPhoto }[];
+
+export type ManufacturingStage = (typeof manufacturingVisuals)[number]["id"];
 
 export const blueprintStages = [
   { name: "Blueprint", detail: "The projected outline establishes the shape and position of the tool." },
